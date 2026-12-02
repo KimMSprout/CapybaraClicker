@@ -24,7 +24,7 @@ public class GameManager : SingletonBehaviour<GameManager>
         // 받은 만큼 골드를 더한다
         _gold += amount;
 
-        // 더한 골드를 로그로 남긴다
-        Debug.Log($"Gold : {amount}");
+        // 현재 골드를 로그로 남긴다
+        Debug.Log($"Gold : {_gold}");
     }
 }
