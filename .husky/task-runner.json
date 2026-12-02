@@ -1,0 +1,24 @@
+{
+   "$schema": "https://alirezanet.github.io/Husky.Net/schema.json",
+   "tasks": [
+      {
+         "name": "welcome-message-example",
+         "command": "bash",
+         "args": [ "-c", "echo Husky.Net is awesome!" ],
+         "windows": {
+            "command": "cmd",
+            "args": ["/c", "echo Husky.Net is awesome!" ]
+         }
+      },
+      {
+         "name": "commit-message-linter",
+         "command": "sh",
+         "args": [ ".husky/scripts/commit-msg-lint.sh", "${args}" ]
+      },
+      {
+         "name": "dotnet-format-check",
+         "command": "dotnet",
+         "args": [ "format", "Tools/Lint/Lint.csproj", "--verify-no-changes", "--severity", "warn" ]
+      }
+   ]
+}
