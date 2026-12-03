@@ -2,7 +2,7 @@ using UnityEngine;
 
 public enum ClickType
 {
-    Manul,
+    Manual,
     Auto
 }
 
