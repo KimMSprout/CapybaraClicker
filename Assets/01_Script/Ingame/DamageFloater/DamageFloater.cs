@@ -2,7 +2,7 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 
-// 맞은 자리에 대미지 숫자를 튀어나오게 띄우고, 위로 올리며 흐리게 한 뒤 지운다.
+// 맞은 자리에 대미지 숫자를 튀어나오게 띄우고, 위로 올리며 흐리게 한 뒤 풀에 돌려준다.
 public class DamageFloater : MonoBehaviour
 {
     [Header("글자")]
@@ -29,11 +29,11 @@ public class DamageFloater : MonoBehaviour
 
     public void Show(ClickInfo clickInfo)
     {
-        // 글자 칸이 비어 있으면 알리고 오브젝트를 지운다
+        // 글자 칸이 비어 있으면 알리고 풀에 돌려준다
         if (_damageText == null)
         {
             Debug.LogError($"{nameof(DamageFloater)}: DamageText 칸이 비어 있습니다.", this);
-            Destroy(gameObject);
+            DamageFloaterFactory.Release(this);
             return;
         }
 
@@ -50,13 +50,13 @@ public class DamageFloater : MonoBehaviour
         transform.position = new Vector3(clickInfo.HitPosition.x, clickInfo.HitPosition.y, transform.position.z);
         transform.localScale = Vector3.one * (targetScale * _popStartRatio);
 
-        // 튀어나오기, 떠오르기, 흐려지기를 한 Sequence로 묶고 끝나면 지운다
+        // 튀어나오기, 떠오르기, 흐려지기를 한 Sequence로 묶고 끝나면 풀에 돌려준다
         _sequence?.Kill();
         _sequence = DOTween.Sequence();
         _sequence.Insert(0f, transform.DOScale(targetScale, _popDuration).SetEase(Ease.OutBack));
         _sequence.Insert(0f, transform.DOMoveY(transform.position.y + _riseHeight, _riseDuration));
         _sequence.Insert(_fadeStartTime, DOTween.To(() => _damageText.alpha, alpha => _damageText.alpha = alpha, 0f, _riseDuration - _fadeStartTime));
-        _sequence.OnComplete(() => Destroy(gameObject));
+        _sequence.OnComplete(() => DamageFloaterFactory.Release(this));
     }
 
     private void OnDestroy()

@@ -32,8 +32,7 @@ public class DamageFloaterFeedback : MonoBehaviour, IFeedback
             Random.Range(-_randomOffsetRange.y, _randomOffsetRange.y));
         ClickInfo offsetInfo = new ClickInfo(clickInfo.Damage, clickInfo.HitPosition + offset, clickInfo.ClickType);
 
-        // 카피바라 연출에 끌려가지 않도록 부모 없이 만들고 숫자를 띄운다
-        DamageFloater floater = Instantiate(_floaterPrefab);
-        floater.Show(offsetInfo);
+        // 팩토리에서 숫자를 꺼내 띄운다
+        DamageFloaterFactory.Create(_floaterPrefab, offsetInfo);
     }
 }
