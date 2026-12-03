@@ -37,8 +37,8 @@ public class AutoClicker : MonoBehaviour
             return;
         }
 
-        // 타이머를 초기화하고 카피바라를 때린다
+        // 타이머를 초기화하고 카피바라 위치를 때린다
         _elapsed = 0f;
-        _capybara.Hit(GameManager.Instance.AutoPower);
+        _capybara.Hit(GameManager.Instance.AutoPower, _capybara.transform.position, ClickType.Auto);
     }
 }
