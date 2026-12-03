@@ -1,15 +1,13 @@
+using DG.Tweening;
 using UnityEngine;
 
 public class Capybara : MonoBehaviour
 {
-    // 카피바라를 때리는 방법
-    // 1. 사용자 : 마우스 클릭
-    // 2. 오리 :  자동 클릭
-    // 3. 스페이스바 : 클릭
+    private IFeedback[] _feedbacks;
 
-    public void Click()
+    private void Awake()
     {
-
+        _feedbacks = GetComponentsInChildren<IFeedback>();
     }
 
     public void Hit(double damage)
@@ -17,5 +15,10 @@ public class Capybara : MonoBehaviour
         Debug.Log($"카피바라를 때렸다! 데미지 {damage}");
 
         GameManager.Instance.AddGold(damage);
+
+        foreach (IFeedback feedback in _feedbacks)
+        {
+            feedback.Play();
+        }
     }
 }

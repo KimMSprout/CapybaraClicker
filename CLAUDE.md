@@ -92,6 +92,9 @@ Unity에서 더 지키는 것:
 - 코드에 한국어 주석을 답니다. 클래스 위에는 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적습니다.
 - 함수를 나눌 때는 호출 깊이를 1~2단계로 둡니다. 다른 곳에서 다시 쓰지 않는 코드는 잘게 쪼개서 추상화하지 않습니다.
 - 싱글톤은 `static instance` 필드와 `Awake` 검사를 직접 쓰지 않고 `SingletonBehaviour<T>`(`Assets/01_Script/Core/SingletonBehaviour.cs`)를 상속합니다. 예: `public class GameManager : SingletonBehaviour<GameManager>`. 자식에서 `Awake`가 필요하면 `protected override void Awake()`로 쓰고 맨 앞에서 `base.Awake()`를 부릅니다. 이 경우는 Unity 메서드를 `private`으로 적는 규칙의 예외입니다.
+- 매니저는 UI를 모릅니다. 매니저 코드에서 UI 타입(`UI_` 클래스, TMP 텍스트 등)을 참조하거나 UI 메서드를 직접 부르지 않습니다. 데이터가 바뀌면 `public event Action` 이벤트를 발생시키고(예: `GameManager.OnCurrencyChanged`), UI가 그 이벤트를 구독해 스스로 Refresh합니다.
+  - UI는 `Start`에서 구독하고 첫 값을 한 번 그리며, `OnDestroy`에서 해제합니다. 해제 전에 매니저 `Instance`가 `null`인지 확인합니다.
+  - UI는 `Update`에서 매 프레임 값을 다시 그리지 않고, 이벤트가 올 때만 갱신합니다.
 
 ## 검사와 커밋
 
