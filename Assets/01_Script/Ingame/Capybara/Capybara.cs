@@ -3,13 +3,11 @@ using UnityEngine;
 
 public class Capybara : MonoBehaviour
 {
-    private ScaleFeedback _scaleFeedback;
-    private FlashFeedback _flashFeedback;
+    private IFeedback[] _feedbacks;
 
     private void Awake()
     {
-        _scaleFeedback = GetComponent<ScaleFeedback>();
-        _flashFeedback = GetComponent<FlashFeedback>();
+        _feedbacks = GetComponentsInChildren<IFeedback>();
     }
 
     public void Hit(double damage)
@@ -18,7 +16,9 @@ public class Capybara : MonoBehaviour
 
         GameManager.Instance.AddGold(damage);
 
-        _scaleFeedback.PlayScale();
-        _flashFeedback.PlayFlash();
+        foreach (IFeedback feedback in _feedbacks)
+        {
+            feedback.Play();
+        }
     }
 }
