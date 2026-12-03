@@ -1,13 +1,12 @@
-using DG.Tweening;
 using UnityEngine;
 
 public class Capybara : MonoBehaviour
 {
-    private IFeedback[] _feedbacks;
+    private FeedbackContainer _feedbackContainer;
 
     private void Awake()
     {
-        _feedbacks = GetComponentsInChildren<IFeedback>();
+        _feedbackContainer = GetComponent<FeedbackContainer>();
     }
 
     public void Hit(double damage)
@@ -16,9 +15,7 @@ public class Capybara : MonoBehaviour
 
         GameManager.Instance.AddGold(damage);
 
-        foreach (IFeedback feedback in _feedbacks)
-        {
-            feedback.Play();
-        }
+        // 붙어 있는 피격 연출을 모두 재생한다
+        _feedbackContainer.PlayAll();
     }
 }

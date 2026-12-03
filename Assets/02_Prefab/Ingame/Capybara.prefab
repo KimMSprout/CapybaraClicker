@@ -124,6 +124,10 @@ GameObject:
   m_Component:
   - component: {fileID: 182053324984472237}
   - component: {fileID: 6029854619552698038}
+  - component: {fileID: 1640631506826566327}
+  - component: {fileID: 1053590230397693466}
+  - component: {fileID: 5681169980524026160}
+  - component: {fileID: 3712050203487566954}
   m_Layer: 0
   m_Name: Capybara
   m_TagString: Untagged
@@ -193,3 +197,57 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 2.87, y: 2.05}
   m_EdgeRadius: 0
+--- !u!114 &1640631506826566327
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5172437073193110396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e08b1885d9577d84c93a6818c09b821c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Capybara
+--- !u!114 &1053590230397693466
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5172437073193110396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66dd7021d40680e45ace67dd80c3c44d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlashFeedback
+  _flashColor: {r: 0.9056604, g: 0.6023496, b: 0.6023496, a: 1}
+  _flashDuration: 0.2
+--- !u!114 &5681169980524026160
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5172437073193110396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28940d6ea7c1f1a4eae3e0be66248dbc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScaleFeedback
+  _punchScale: 0.2
+  _punchDuration: 0.15
+  _punchVibrato: 5
+  _punchElasticity: 0.5
+--- !u!114 &3712050203487566954
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5172437073193110396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3c903cfea2391842b0ad583c5d32b93, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FeedbackContainer
