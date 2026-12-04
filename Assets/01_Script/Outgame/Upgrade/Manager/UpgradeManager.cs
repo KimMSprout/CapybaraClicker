@@ -77,6 +77,18 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         }
     }
 
+    // 직접 클릭 한 번의 대미지. 읽을 때마다 지금 레벨로 계산한다.
+    public double ClickPower =>
+        (1 + _upgrades[UpgradeType.ClickFlat].Effect)
+        * (1 + _upgrades[UpgradeType.ClickPercent].Effect / 100)
+        * (1 + _upgrades[UpgradeType.AllPercent].Effect / 100);
+
+    // 오리 자동 공격 한 번의 대미지. 읽을 때마다 지금 레벨로 계산한다.
+    public double AutoPower =>
+        (1 + _upgrades[UpgradeType.AutoFlat].Effect)
+        * (1 + _upgrades[UpgradeType.AutoPercent].Effect / 100)
+        * (1 + _upgrades[UpgradeType.AllPercent].Effect / 100);
+
     public Upgrade Get(UpgradeType type) => _upgrades[type];
 
     // 그 종류의 레벨을 하나 올린다. 최대 레벨이면 올리지 않고 false를 돌려준다.
