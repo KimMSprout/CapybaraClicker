@@ -19,7 +19,7 @@
 
         Currency cost = UpgradeManager.Instance.Get(type).Cost;
 
-        if (CurrencyManager.Instance.TrySpend(cost))
+        if (!CurrencyManager.Instance.TrySpend(cost))
         {
             return false;
         }
