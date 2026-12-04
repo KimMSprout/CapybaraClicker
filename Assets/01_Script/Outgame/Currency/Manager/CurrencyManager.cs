@@ -1,10 +1,11 @@
 using System;
 using UnityEngine;
 
-// 재화 잔액을 보관하고, 바뀌면 이벤트로 알린다.
+// 재화 잔액을 보관하고, 바뀌면 저장한 뒤 이벤트로 알린다.
 public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 {
     private readonly double[] _balances = new double[(int)CurrencyType.Count];
+    private readonly ICurrencyRepository _repository = new PlayerPrefsCurrencyRepository();
 
     // 골드나 젬이 바뀌면 알린다. 매니저는 누가 듣는지 모른다.
     public event Action OnCurrencyChanged;
@@ -21,6 +22,9 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 
         // 받은 만큼 골드를 더한다
         _balances[(int)CurrencyType.Gold] += amount;
+
+        // 바뀐 골드를 저장한다
+        _repository.Save(CurrencyType.Gold, _balances[(int)CurrencyType.Gold]);
 
         // 현재 골드를 로그로 남긴다
         Debug.Log($"Gold : {CurrencyManager.Instance._balances[(int)CurrencyType.Gold].ToFormattedString()}");
@@ -46,6 +50,9 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 
         // 쓴 만큼 골드를 뺀다
         _balances[(int)CurrencyType.Gold] -= amount;
+
+        // 바뀐 골드를 저장한다
+        _repository.Save(CurrencyType.Gold, _balances[(int)CurrencyType.Gold]);
 
         // 현재 골드를 로그로 남긴다
         Debug.Log($"Gold : {CurrencyManager.Instance._balances[(int)CurrencyType.Gold].ToFormattedString()}");
