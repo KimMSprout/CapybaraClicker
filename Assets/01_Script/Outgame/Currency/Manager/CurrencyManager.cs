@@ -16,10 +16,10 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
     {
         base.Awake();
 
-        // 기본값은 모두 골드 0이므로, 칸마다 자기 종류의 0으로 채운다
+        // 칸마다 저장된 자기 종류의 잔액을 불러온다. 저장된 값이 없으면 0이다
         for (int i = 0; i < _balances.Length; i++)
         {
-            _balances[i] = new Currency((CurrencyType)i, 0);
+            _balances[i] = _repository.Load((CurrencyType)i);
         }
     }
 
