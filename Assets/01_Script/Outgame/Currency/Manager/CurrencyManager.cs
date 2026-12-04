@@ -1,9 +1,9 @@
 using System;
 using UnityEngine;
 
+// 재화 잔액을 보관하고, 바뀌면 이벤트로 알린다.
 public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 {
-
     private readonly double[] _balances = new double[(int)CurrencyType.Count];
 
     // 골드나 젬이 바뀌면 알린다. 매니저는 누가 듣는지 모른다.
@@ -29,13 +29,22 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         OnCurrencyChanged?.Invoke();
     }
 
-    public void SpendGold(double amount)
+    // 골드를 쓴다. 잔액이 모자라면 빼지 않고 false를 돌려준다.
+    public bool SpendGold(double amount)
     {
+        // 음수가 들어오면 골드를 바꾸지 않는다
         if (amount < 0)
         {
-            return;
+            return false;
         }
 
+        // 잔액이 모자라면 빼지 않는다
+        if (_balances[(int)CurrencyType.Gold] < amount)
+        {
+            return false;
+        }
+
+        // 쓴 만큼 골드를 뺀다
         _balances[(int)CurrencyType.Gold] -= amount;
 
         // 현재 골드를 로그로 남긴다
@@ -43,5 +52,6 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 
         // 재화가 바뀌었다고 구독자에게 알린다
         OnCurrencyChanged?.Invoke();
+        return true;
     }
 }
