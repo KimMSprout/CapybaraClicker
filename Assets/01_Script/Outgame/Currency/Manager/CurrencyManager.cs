@@ -4,58 +4,59 @@ using UnityEngine;
 // 재화 잔액을 보관하고, 바뀌면 저장한 뒤 이벤트로 알린다.
 public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 {
-    private readonly double[] _balances = new double[(int)CurrencyType.Count];
+    private readonly Currency[] _balances = new Currency[(int)CurrencyType.Count];
     private readonly ICurrencyRepository _repository = new PlayerPrefsCurrencyRepository();
 
     // 골드나 젬이 바뀌면 알린다. 매니저는 누가 듣는지 모른다.
     public event Action OnCurrencyChanged;
 
-    public double Get(CurrencyType type) => _balances[(int)type];
+    public Currency Get(CurrencyType type) => _balances[(int)type];
 
-    public void AddGold(double amount)
+    protected override void Awake()
     {
-        // 음수가 들어오면 골드를 바꾸지 않는다
-        if (amount < 0)
+        base.Awake();
+
+        // 기본값은 모두 골드 0이므로, 칸마다 자기 종류의 0으로 채운다
+        for (int i = 0; i < _balances.Length; i++)
         {
-            return;
+            _balances[i] = new Currency((CurrencyType)i, 0);
         }
+    }
 
-        // 받은 만큼 골드를 더한다
-        _balances[(int)CurrencyType.Gold] += amount;
+    public void Add(Currency amount)
+    {
+        // 같은 종류의 잔액에 더한다
+        int index = (int)amount.Type;
+        _balances[index] += amount;
 
-        // 바뀐 골드를 저장한다
-        _repository.Save(CurrencyType.Gold, _balances[(int)CurrencyType.Gold]);
+        // 바뀐 잔액을 저장한다
+        _repository.Save(_balances[index]);
 
-        // 현재 골드를 로그로 남긴다
-        Debug.Log($"Gold : {CurrencyManager.Instance._balances[(int)CurrencyType.Gold].ToFormattedString()}");
+        // 현재 잔액을 로그로 남긴다
+        Debug.Log($"{amount.Type} : {_balances[index].ToFormattedString()}");
 
         // 재화가 바뀌었다고 구독자에게 알린다
         OnCurrencyChanged?.Invoke();
     }
 
-    // 골드를 쓴다. 잔액이 모자라면 빼지 않고 false를 돌려준다.
-    public bool SpendGold(double amount)
+    // 재화를 쓴다. 잔액이 모자라면 빼지 않고 false를 돌려준다.
+    public bool Spend(Currency cost)
     {
-        // 음수가 들어오면 골드를 바꾸지 않는다
-        if (amount < 0)
-        {
-            return false;
-        }
-
         // 잔액이 모자라면 빼지 않는다
-        if (_balances[(int)CurrencyType.Gold] < amount)
+        int index = (int)cost.Type;
+        if (_balances[index] < cost)
         {
             return false;
         }
 
-        // 쓴 만큼 골드를 뺀다
-        _balances[(int)CurrencyType.Gold] -= amount;
+        // 쓴 만큼 뺀다
+        _balances[index] -= cost;
 
-        // 바뀐 골드를 저장한다
-        _repository.Save(CurrencyType.Gold, _balances[(int)CurrencyType.Gold]);
+        // 바뀐 잔액을 저장한다
+        _repository.Save(_balances[index]);
 
-        // 현재 골드를 로그로 남긴다
-        Debug.Log($"Gold : {CurrencyManager.Instance._balances[(int)CurrencyType.Gold].ToFormattedString()}");
+        // 현재 잔액을 로그로 남긴다
+        Debug.Log($"{cost.Type} : {_balances[index].ToFormattedString()}");
 
         // 재화가 바뀌었다고 구독자에게 알린다
         OnCurrencyChanged?.Invoke();
