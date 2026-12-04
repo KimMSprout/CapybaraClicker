@@ -8,6 +8,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
     [SerializeField] private UpgradeSpecTableSO _specTable;
 
     private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
+    private readonly IUpgradeRepository _repository = new PlayerPrefsUpgradeRepository();
 
     // 업그레이드 레벨이 바뀌면 알린다. 매니저는 누가 듣는지 모른다.
     public event Action<Upgrade> OnUpgradeChanged;
@@ -68,10 +69,11 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
                 $"업그레이드 테이블에는 종류마다 한 줄씩 있어야 합니다. 빠짐: [{string.Join(", ", missing)}], 겹침: [{string.Join(", ", duplicated)}]");
         }
 
-        // 줄마다 레벨 0의 업그레이드를 만든다
+        // 줄마다 저장된 레벨로 업그레이드를 만든다. 기획에서 최대 레벨이 줄었으면 그 안으로 맞춘다
         foreach (UpgradeSpec spec in _specTable.Specs)
         {
-            _upgrades.Add(spec.Type, new Upgrade(spec, 0));
+            int level = Mathf.Clamp(_repository.Load(spec.Type), 0, spec.MaxLevel);
+            _upgrades.Add(spec.Type, new Upgrade(spec, level));
         }
     }
 
@@ -86,6 +88,9 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         {
             return false;
         }
+
+        // 오른 레벨을 저장한다
+        _repository.Save(upgrade);
 
         // 레벨이 올랐다고 구독자에게 알린다
         OnUpgradeChanged?.Invoke(upgrade);
