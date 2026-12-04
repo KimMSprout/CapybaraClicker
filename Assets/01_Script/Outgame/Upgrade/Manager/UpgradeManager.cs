@@ -11,7 +11,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
     private readonly IUpgradeRepository _repository = new PlayerPrefsUpgradeRepository();
 
     // 업그레이드 레벨이 바뀌면 알린다. 매니저는 누가 듣는지 모른다.
-    public event Action<Upgrade> OnUpgradeChanged;
+    public event Action<IReadOnlyUpgrade> OnUpgradeChanged;
 
     protected override void Awake()
     {
@@ -89,7 +89,8 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         * (1 + _upgrades[UpgradeType.AutoPercent].Effect / 100)
         * (1 + _upgrades[UpgradeType.AllPercent].Effect / 100);
 
-    public Upgrade Get(UpgradeType type) => _upgrades[type];
+    // 밖에는 읽기 전용으로만 내준다. 레벨은 TryLevelUp으로만 올린다.
+    public IReadOnlyUpgrade Get(UpgradeType type) => _upgrades[type];
 
     // 그 종류의 레벨을 하나 올린다. 최대 레벨이면 올리지 않고 false를 돌려준다.
     public bool TryLevelUp(UpgradeType type)
