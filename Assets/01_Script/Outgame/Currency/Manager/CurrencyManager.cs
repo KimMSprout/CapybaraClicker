@@ -40,7 +40,7 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
     }
 
     // 재화를 쓴다. 잔액이 모자라면 빼지 않고 false를 돌려준다.
-    public bool Spend(Currency cost)
+    public bool TrySpend(Currency cost)
     {
         // 잔액이 모자라면 빼지 않는다
         int index = (int)cost.Type;
