@@ -10,7 +10,7 @@ public class UI_Currency : MonoBehaviour
     private void Start()
     {
         // 재화 변경 이벤트를 구독한다
-        GameManager.Instance.OnCurrencyChanged += Refresh;
+        CurrencyManager.Instance.OnCurrencyChanged += Refresh;
 
         // 시작 값을 한 번 그린다
         Refresh();
@@ -19,19 +19,19 @@ public class UI_Currency : MonoBehaviour
     private void OnDestroy()
     {
         // 매니저가 이미 사라졌으면 해제할 것이 없다
-        if (GameManager.Instance == null)
+        if (CurrencyManager.Instance == null)
         {
             return;
         }
 
         // 재화 변경 이벤트 구독을 해제한다
-        GameManager.Instance.OnCurrencyChanged -= Refresh;
+        CurrencyManager.Instance.OnCurrencyChanged -= Refresh;
     }
 
     private void Refresh()
     {
         // 현재 골드와 젬을 텍스트에 적는다
-        _goldText.text = GameManager.Instance.Gold.ToFormattedString();
-        _gemText.text = GameManager.Instance.Gem.ToFormattedString();
+        _goldText.text = CurrencyManager.Instance.Get(CurrencyType.Gold).ToFormattedString();
+        _gemText.text = CurrencyManager.Instance.Get(CurrencyType.Gem).ToFormattedString();
     }
 }
