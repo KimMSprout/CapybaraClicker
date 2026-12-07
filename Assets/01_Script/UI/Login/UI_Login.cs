@@ -1,16 +1,28 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 로그인 화면. 이메일·비밀번호 입력 칸과 안내 글, 로그인 버튼을 다룬다.
+// 로그인 화면. 이메일·비밀번호로 로그인하고, 성공하면 로딩 화면을 보이며 게임 씬을 연다.
 public class UI_Login : MonoBehaviour
 {
+    private const string GameSceneName = "SampleScene";
+
+    // 비동기 로딩의 progress는 0.9에서 멈추고 나머지는 씬을 켜는 단계이다
+    private const float LoadProgressMax = 0.9f;
+
     [SerializeField] private TMP_InputField _emailInput;
     [SerializeField] private TMP_InputField _passwordInput;
     [SerializeField] private TextMeshProUGUI _messageText;
     [SerializeField] private Button _loginButton;
+    [SerializeField] private GameObject _loginPanel;
+    [SerializeField] private GameObject _loadingPanel;
+    [SerializeField] private Slider _progressSlider;
+    [SerializeField] private TextMeshProUGUI _progressText;
 
     private LogInOrRegisterUseCase _logInOrRegisterUseCase;
+    private bool _isLoading;
 
     private void Start()
     {
@@ -32,6 +44,12 @@ public class UI_Login : MonoBehaviour
 
     private void OnLoginButtonClicked()
     {
+        // 이미 게임 씬을 불러오는 중이면 다시 하지 않는다
+        if (_isLoading)
+        {
+            return;
+        }
+
         // 두 칸의 글자로 가입이나 로그인을 한다
         AuthResult result = _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text);
 
@@ -46,6 +64,31 @@ public class UI_Login : MonoBehaviour
         string message = $"로그인 성공! {AccountManager.Instance.Email}";
         _messageText.text = message;
         Debug.Log(message);
+
+        // 게임 씬을 불러오기 시작한다
+        StartCoroutine(LoadGameScene());
+    }
+
+    private IEnumerator LoadGameScene()
+    {
+        // 두 번 불러오지 않도록 표시한다
+        _isLoading = true;
+
+        // 로그인 화면을 끄고 로딩 화면을 켠다
+        _loginPanel.SetActive(false);
+        _loadingPanel.SetActive(true);
+
+        // 게임 씬을 비동기로 불러온다
+        AsyncOperation operation = SceneManager.LoadSceneAsync(GameSceneName);
+
+        // 다 불러올 때까지 진행률을 슬라이더와 글자로 보인다
+        while (!operation.isDone)
+        {
+            float progress = Mathf.Clamp01(operation.progress / LoadProgressMax);
+            _progressSlider.value = progress;
+            _progressText.text = $"{Mathf.RoundToInt(progress * 100f)}%";
+            yield return null;
+        }
     }
 
     private static string GetFailMessage(AuthFailReason? failReason)
