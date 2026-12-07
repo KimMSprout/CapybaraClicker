@@ -21,6 +21,9 @@ public class UI_Login : MonoBehaviour
     [SerializeField] private Slider _progressSlider;
     [SerializeField] private TextMeshProUGUI _progressText;
 
+    private readonly EmailSpecification _emailSpec = new EmailSpecification();
+    private readonly PasswordSpecification _passwordSpec = new PasswordSpecification();
+
     private LogInOrRegisterUseCase _logInOrRegisterUseCase;
     private bool _isLoading;
 
@@ -29,17 +32,45 @@ public class UI_Login : MonoBehaviour
         // 가입·로그인 유스케이스를 만든다
         _logInOrRegisterUseCase = new LogInOrRegisterUseCase();
 
-        // 처음에는 안내 글을 비워 둔다
+        // 처음에는 안내 글을 비우고, 아직 입력이 없으므로 로그인 버튼을 막아 둔다
         _messageText.text = string.Empty;
+        _loginButton.interactable = false;
 
-        // 로그인 버튼을 연결한다
+        // 로그인 버튼과 두 입력 칸을 연결한다
         _loginButton.onClick.AddListener(OnLoginButtonClicked);
+        _emailInput.onValueChanged.AddListener(OnInputChanged);
+        _passwordInput.onValueChanged.AddListener(OnInputChanged);
     }
 
     private void OnDestroy()
     {
-        // 로그인 버튼 연결을 끊는다
+        // 로그인 버튼과 두 입력 칸의 연결을 끊는다
         _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
+        _emailInput.onValueChanged.RemoveListener(OnInputChanged);
+        _passwordInput.onValueChanged.RemoveListener(OnInputChanged);
+    }
+
+    private void OnInputChanged(string text)
+    {
+        // 이메일 명세를 지키지 않으면 이유를 보여 주고 버튼을 막는다
+        if (!_emailSpec.IsSatisfiedBy(_emailInput.text))
+        {
+            _messageText.text = _emailSpec.ErrorMessage;
+            _loginButton.interactable = false;
+            return;
+        }
+
+        // 비밀번호 명세를 지키지 않으면 이유를 보여 주고 버튼을 막는다
+        if (!_passwordSpec.IsSatisfiedBy(_passwordInput.text))
+        {
+            _messageText.text = _passwordSpec.ErrorMessage;
+            _loginButton.interactable = false;
+            return;
+        }
+
+        // 둘 다 지키면 안내 글을 비우고 버튼을 켠다
+        _messageText.text = string.Empty;
+        _loginButton.interactable = true;
     }
 
     private void OnLoginButtonClicked()
