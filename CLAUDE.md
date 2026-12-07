@@ -122,3 +122,5 @@ Unity에서 더 지키는 것:
 - 요청받은 범위 밖의 파일은 고치지 않습니다.
 - 코드를 고친 뒤에는 Unity Console에 컴파일 오류가 없는지 확인합니다.
 - 기능 개발용 브랜치를 따로 만들지 않습니다. 모든 작업은 `main`에서 커밋하고 `main`에 바로 푸시합니다.
+- 인게임 코드(`Assets/01_Script/Ingame/`)를 다룰 때는 `.claude/rules/ingame.md`를 읽습니다.
+- 아웃게임 코드(`Assets/01_Script/Outgame/`, `Assets/01_Script/UI/`)를 다룰 때는 `.claude/rules/outgame.md`를 읽습니다.

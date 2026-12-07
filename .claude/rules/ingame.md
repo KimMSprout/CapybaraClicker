@@ -1,19 +1,17 @@
 ---
 paths:
   - "Assets/01_Script/Ingame/**"
-  - "Assets/01_Script/UI/**"
 ---
 
 # 인게임 구조
 
-스크립트는 `01_Script/Core`(공용), `Ingame/{Capybara,Click,DamageFloater,Effect,Feedback}`, `Outgame/GameManager`, `UI/`로 나눕니다.
+스크립트는 `01_Script/Core`(공용)와 `Ingame/{Capybara,Click,DamageFloater,Effect,Feedback}`로 나눕니다. 재화, 업그레이드, UI는 아웃게임이며 `.claude/rules/outgame.md`를 따릅니다.
 
 ## 타격 흐름
 
-1. 입력: `Clicker`(`--- Click ---` 아래)가 `Pointer.current`의 누름을 월드 좌표로 바꾸고 `Physics2D.OverlapPoint`로 `Capybara`를 찾아 `Hit(ClickPower, 맞은 위치, ClickType.Manual)`을 부릅니다. `AutoClicker`(씬의 `Duck`에 붙음)는 `_interval`마다 카피바라 위치로 `Hit(AutoPower, …, ClickType.Auto)`를 부릅니다.
-2. 타격: `Capybara.Hit`이 `ClickInfo`(대미지, 맞은 위치, `ClickType`)를 만들고 `GameManager.AddGold`로 골드를 더한 뒤 `FeedbackContainer.PlayAll`에 넘깁니다.
-3. 재화: `GameManager`가 `OnCurrencyChanged`를 발생시키면 `UI_Currency`가 받아 다시 그립니다.
-4. 연출: `FeedbackContainer`는 `Awake`에서 자신과 자식의 `IFeedback`을 모두 모아 두고, 타격마다 같은 `ClickInfo`로 `Play`를 부릅니다.
+1. 입력: `Clicker`(`--- Click ---` 아래)가 `Pointer.current`의 누름을 월드 좌표로 바꾸고 `Physics2D.OverlapPoint`로 `Capybara`를 찾아 `Hit(UpgradeManager.ClickPower, 맞은 위치, ClickType.Manual)`을 부릅니다. `AutoClicker`(씬의 `Duck`에 붙음)는 `_interval`마다 카피바라 위치로 `Hit(UpgradeManager.AutoPower, …, ClickType.Auto)`를 부릅니다.
+2. 타격: `Capybara.Hit`이 `ClickInfo`(대미지, 맞은 위치, `ClickType`)를 만들고, 대미지만큼 골드를 `CurrencyManager.Add`로 더한 뒤 `FeedbackContainer.PlayAll`에 넘깁니다.
+3. 연출: `FeedbackContainer`는 `Awake`에서 자신과 자식의 `IFeedback`을 모두 모아 두고, 타격마다 같은 `ClickInfo`로 `Play`를 부릅니다.
 
 ## 피드백
 
@@ -39,4 +37,5 @@ paths:
 
 ## 숫자
 
-- 대미지와 재화는 `double`입니다. 화면에 적을 때는 `ToFormattedString()`(`Core/Number/NumberExtension.cs`)으로 `1.50K`, `2.30M`처럼 줄여 적습니다.
+- 대미지는 `double`입니다. 화면에 적을 때는 `ToFormattedString()`(`Core/Number/NumberExtension.cs`)으로 `1.50K`, `2.30M`처럼 줄여 적습니다.
+- 대미지를 골드로 바꿀 때만 `new Currency(CurrencyType.Gold, 대미지)`로 값 객체를 만들어 넘깁니다.
