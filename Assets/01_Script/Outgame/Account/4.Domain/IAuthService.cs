@@ -1,8 +1,8 @@
 public interface IAuthService
 {
-    AuthResult SignIn(Account account);
+    AuthResult LogIn(Account account);
 
-    AuthResult SignUp(Account account);
+    AuthResult Register(Account account);
 
-    void SignOut();
+    void LogOut();
 }
