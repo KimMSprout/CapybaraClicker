@@ -53,6 +53,12 @@ public class PlayerPrefsAttendanceRepository : IAttendanceRepository
         // 날짜가 없거나 깨졌거나 받은 칸 수가 1~7 밖이면 받은 적이 없는 것으로 본다
         if (!parsed || claimedCount < 1 || claimedCount > Attendance.DaysPerCycle)
         {
+            // 저장된 값이 있는데 읽을 수 없으면 깨진 것이므로 경고 로그만 남긴다
+            if (PlayerPrefs.HasKey(_accountPrefix + LastClaimDateKey) || PlayerPrefs.HasKey(_accountPrefix + ClaimedCountKey))
+            {
+                Debug.LogWarning($"출석 저장 값이 깨져 1일차부터 시작합니다. (날짜 = '{savedDate}', 받은 칸 수 = {claimedCount})");
+            }
+
             return new Attendance(null, 0);
         }
 
