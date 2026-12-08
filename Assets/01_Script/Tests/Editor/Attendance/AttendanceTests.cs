@@ -7,13 +7,26 @@ public class AttendanceTests
     private static readonly DateTime LastClaimDate = new DateTime(2026, 12, 8);
 
     [Test]
-    public void 받은_적이_없으면_1일차이고_받을_수_있다()
+    public void 처음_출석하면_받을_수_있고_오늘_칸은_1이며_체크된_칸은_없다()
     {
-        // 기록이 없는 출석
+        // Given: 처음 출석하는 상태(0칸, 날짜 없음)
         Attendance attendance = new Attendance(null, 0);
+        DateTime today = LastClaimDate;
 
-        Assert.That(attendance.CanClaim(LastClaimDate), Is.True);
-        Assert.That(attendance.GetCurrentDay(LastClaimDate), Is.EqualTo(1));
+        // When: 오늘 날짜로 체크로 보일 칸 수를 센다
+        int doneCount = 0;
+        for (int day = 1; day <= Attendance.DaysPerCycle; day++)
+        {
+            if (attendance.GetSlotState(day, today) == AttendanceSlotState.Done)
+            {
+                doneCount++;
+            }
+        }
+
+        // Then: 받을 수 있고, 오늘 받을 칸은 1이며, 체크로 보일 칸은 0이다
+        Assert.That(attendance.CanClaim(today), Is.True);
+        Assert.That(attendance.GetCurrentDay(today), Is.EqualTo(1));
+        Assert.That(doneCount, Is.EqualTo(0));
     }
 
     [Test]
