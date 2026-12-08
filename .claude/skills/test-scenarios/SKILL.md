@@ -54,6 +54,7 @@ argument-hint: <이슈 번호>
   - 잘못된 입력(범위 밖 값, null): 생성자·메서드에서 `ArgumentException` 계열(`ArgumentNullException`, `ArgumentOutOfRangeException`)
   - 지금 상태에서 할 수 없는 호출: `InvalidOperationException`
   - 할 수 없을 수도 있는 정상 동작: `Try...`로 이름 짓고 `bool`(필요하면 `out`)을 돌려준다
+- **테스트 파일 자리**: 시나리오를 테스트로 바꿀 파일. `Assets/01_Script/Tests/Editor/{도메인}/{클래스}Tests.cs` 모양을 따르고, 이미 있으면 그 파일을 쓴다. 다음 단계(`tdd-red`)가 이 자리를 읽는다.
 - 이미 있는 코드에 같은 시그니처가 있으면 "있음"으로 표시하고 그대로 쓴다. 바꿔야 하면 "바꿈"으로 표시하고 이유를 적는다.
 - 이슈 범위 밖(뒤 이슈, PRD 4장)의 시그니처는 넣지 않는다.
 - EditMode 테스트 대상은 Domain(`4.Domain`)이다. Manager, UseCase, Repository, UI의 시그니처도 이 이슈에서 만들면 적지만, 시나리오는 Domain에 대해서만 뽑는다(ADR에서 다르게 정했으면 그것을 따른다).
@@ -83,6 +84,7 @@ public class Xxx : IReadOnlyXxx
 | `CanDo(today)` | 실패 없음. 할 수 없으면 `false` |
 ````
 
+- 시그니처 위에 테스트 파일 자리를 한 줄로 적는다.
 - 시그니처 뒤에 "이 모양을 고른 이유"를 따를 패턴과 ADR 근거로 두세 줄 적는다.
 - 승인을 기다린다. 사람이 고치면 고친 모양으로 다시 보여 주고 승인을 받는다.
 
@@ -96,6 +98,8 @@ public class Xxx : IReadOnlyXxx
 > 기준: [issues.md](issues.md) 이슈 {N}, [prd.md](prd.md)
 
 ## 시그니처
+테스트 파일: `Assets/01_Script/Tests/Editor/{도메인}/{클래스}Tests.cs`
+
 (승인된 시그니처와 실패하는 경우 표. 2단계 모양 그대로)
 
 ## 테스트 시나리오
