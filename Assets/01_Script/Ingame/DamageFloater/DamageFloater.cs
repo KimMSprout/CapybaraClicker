@@ -14,6 +14,10 @@ public class DamageFloater : MonoBehaviour
     [SerializeField] private Color _autoColor = new Color(0.53f, 0.81f, 0.98f);
     [SerializeField] private float _autoScale = 0.85f;
 
+    [Header("피버 중 직접 클릭 색 (두 색 사이에서 랜덤)")]
+    [SerializeField] private Color _feverColorFrom = new Color(1f, 0.15f, 0.1f);
+    [SerializeField] private Color _feverColorTo = new Color(1f, 0.6f, 0.1f);
+
     [Header("튀어나오기")]
     [SerializeField] private float _popDuration = 0.2f;
     [SerializeField] private float _popStartRatio = 0.3f;
@@ -41,6 +45,12 @@ public class DamageFloater : MonoBehaviour
         bool isManual = clickInfo.ClickType == ClickType.Manual;
         Color color = isManual ? _manualColor : _autoColor;
         float targetScale = isManual ? _manualScale : _autoScale;
+
+        // 피버 중의 직접 클릭은 붉은색과 주황색 사이의 랜덤한 색으로 칠한다
+        if (isManual && FeverManager.Instance != null && FeverManager.Instance.IsFever)
+        {
+            color = Color.Lerp(_feverColorFrom, _feverColorTo, Random.value);
+        }
 
         // 대미지를 줄여 적고 색을 칠한다
         _damageText.text = "+" + clickInfo.Damage.ToFormattedString();

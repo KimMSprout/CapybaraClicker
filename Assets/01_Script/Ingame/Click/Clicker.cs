@@ -38,10 +38,14 @@ public class Clicker : MonoBehaviour
             return;
         }
 
-        // 카피바라 확인 및 때리기
+        // 카피바라 확인 및 때리기. 피버 중에는 클릭 대미지에 피버 배율을 곱한다
         if (hitCollider.TryGetComponent(out Capybara capybara))
         {
-            capybara.Hit(UpgradeManager.Instance.ClickPower, worldPosition, ClickType.Manual);
+            double damage = UpgradeManager.Instance.ClickPower * FeverManager.Instance.DamageMultiplier;
+            capybara.Hit(damage, worldPosition, ClickType.Manual);
+
+            // 직접 클릭 하나를 피버 게이지에 센다
+            FeverManager.Instance.AddClick();
         }
     }
 }
