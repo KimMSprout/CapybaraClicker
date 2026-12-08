@@ -89,7 +89,7 @@ public class AttendanceTests
     }
 
     [Test]
-    public void 받으면_오늘_날짜와_일차가_기록되고_그_일차를_돌려준다()
+    public void 받으면_오늘_날짜와_받은_칸_수가_기록되고_그_일차를_돌려준다()
     {
         // 어제 3일차를 받은 출석에서 오늘 받는다
         Attendance attendance = new Attendance(LastClaimDate, 3);
@@ -99,7 +99,7 @@ public class AttendanceTests
 
         Assert.That(day, Is.EqualTo(4));
         Assert.That(attendance.LastClaimDate, Is.EqualTo(today.Date));
-        Assert.That(attendance.LastClaimedDay, Is.EqualTo(4));
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(4));
         Assert.That(attendance.CanClaim(today), Is.False);
     }
 
@@ -176,13 +176,13 @@ public class AttendanceTests
 
     [TestCase(0)]
     [TestCase(8)]
-    public void 받은_날짜가_있는데_일차가_1에서_7_밖이면_만들_수_없다(int lastClaimedDay)
+    public void 받은_날짜가_있는데_받은_칸_수가_1에서_7_밖이면_만들_수_없다(int claimedCount)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new Attendance(LastClaimDate, lastClaimedDay));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Attendance(LastClaimDate, claimedCount));
     }
 
     [Test]
-    public void 받은_날짜가_없는데_일차가_있으면_만들_수_없다()
+    public void 받은_날짜가_없는데_받은_칸_수가_있으면_만들_수_없다()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new Attendance(null, 3));
     }

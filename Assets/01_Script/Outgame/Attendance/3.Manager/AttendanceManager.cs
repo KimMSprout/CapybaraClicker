@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// 로그인한 계정의 출석 기록과 일차별 보상을 들고, 보상을 받으면 저장한 뒤 이벤트로 알린다.
+// 로그인한 계정의 출석 상태와 일차별 보상을 들고, 오늘 날짜는 IDateProvider에 물어 넘기며, 보상을 받으면 저장한 뒤 이벤트로 알린다.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     [SerializeField] private AttendanceRewardTableSO _rewardTable;
@@ -14,17 +14,17 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // 로그인한 계정의 이메일을 알아야 만들 수 있으므로 Awake에서 만든다
     private IAttendanceRepository _repository;
 
-    // 출석 기록이 바뀌었거나 날짜가 바뀌었을 수 있으면 알린다. 매니저는 누가 듣는지 모른다.
+    // 오늘 날짜를 묻는 곳. 지금은 기기의 현지 날짜를 쓴다
+    private readonly IDateProvider _dateProvider = new LocalDateProvider();
+
+    // 출석 상태가 바뀌었거나 날짜가 바뀌었을 수 있으면 알린다. 매니저는 누가 듣는지 모른다.
     public event Action OnAttendanceChanged;
 
-    // 오늘 날짜는 기기의 현지 날짜를 쓴다
-    private static DateTime Today => DateTime.Today;
-
     // 오늘 받을 수 있는 보상이 있는지
-    public bool CanClaim => _repository != null && _attendance.CanClaim(Today);
+    public bool CanClaim => _repository != null && _attendance.CanClaim(_dateProvider.Today);
 
     // 오늘이 몇 일차인지(1~7)
-    public int CurrentDay => _attendance.GetCurrentDay(Today);
+    public int CurrentDay => _attendance.GetCurrentDay(_dateProvider.Today);
 
     protected override void Awake()
     {
@@ -97,7 +97,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     // 그 일차(1~7) 칸이 오늘 어떤 상태인지
     public AttendanceSlotState GetSlotState(int day)
     {
-        return _attendance.GetSlotState(day, Today);
+        return _attendance.GetSlotState(day, _dateProvider.Today);
     }
 
     // 오늘 일차를 받은 것으로 기록하고 그 보상을 돌려준다. 받을 수 없으면 false를 돌려준다.
@@ -111,7 +111,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         }
 
         // 오늘 일차를 받은 것으로 기록한다
-        int day = _attendance.Claim(Today);
+        int day = _attendance.Claim(_dateProvider.Today);
 
         // 바뀐 기록을 저장한다
         _repository.Save(_attendance);
