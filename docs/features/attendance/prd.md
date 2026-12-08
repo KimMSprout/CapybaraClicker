@@ -174,8 +174,9 @@ ADR 형식(Context / Decision / Alternatives / Consequences)으로 적는다. �
 | 출석 | 그날의 출석 보상을 받는 것. 접속만으로는 출석이 아니다 | `AttendanceManager` |
 | 일차 | 7일 주기 안에서 오늘이 몇 번째 날인지 (1~7) | `Attendance.GetCurrentDay` |
 | 주기 | 1일차부터 7일차까지의 한 바퀴 | `Attendance.DaysPerCycle` |
-| 마지막 수령일 | 마지막으로 보상을 받은 날짜 | `LastClaimDate` |
-| 마지막 수령 일차 | 마지막 수령일에 받은 일차 | `LastClaimedDay` |
+| 마지막 수령 날짜 | 마지막으로 보상을 받은 날짜. 받은 적 없으면 없음 | `Attendance.LastClaimDate` |
+| 받은 칸 수 | 이번 주기에 1일차부터 이어서 받은 칸의 수 (0~7). 받은 적 없으면 0 | `Attendance.ClaimedCount` |
+| 오늘 날짜 출처 | 규칙에 넘길 오늘 날짜를 주는 곳. 지금은 기기 현지 날짜 | `IDateProvider`, `LocalDateProvider` |
 | 칸 상태 | 팝업의 각 칸이 보이는 상태. 받을 수 있음 / 받음 / 대기 | `AttendanceSlotState.Ready` / `Done` / `Wait` |
 | 보상 | 일차마다 주는 재화(골드 또는 젬)와 양 | `AttendanceReward`, `Currency` |
 | 보상 표 | 7일치 보상을 정의한 기획 값 에셋 | `AttendanceRewardTableSO` |
