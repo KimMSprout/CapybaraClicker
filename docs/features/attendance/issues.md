@@ -13,7 +13,7 @@
 | --- | --- | --- | --- |
 | 1 | 출석 팝업 열고 7일 보상 보기 | 달력 버튼으로 팝업을 열고 닫으며, 7칸에 일차별 보상이 보인다 | US-2 |
 | 2 | 첫 출석 보상 받기 | 1일차 칸을 눌러 골드를 받고, 칸이 체크로 바뀐다 | US-3, US-4 |
-| 3 | 출석 기록을 계정별로 저장하기 | 받은 뒤 다시 켜도 받음으로 남고, 계정마다 따로다 | US-4, US-7 |
+| 3 | 다시 켜도 받은 출석이 내 계정에 남기 | 받은 뒤 다시 켜도 받음으로 남고, 계정마다 따로다 | US-4, US-7 |
 | 4 | 다음 날 이어서 받기 | 날짜를 넘기면 다음 일차를 받고, 빠뜨리면 1일차로 돌아간다 | US-5 |
 | 5 | 빨간 점과 앱 복귀 갱신 | 받을 보상이 있으면 달력 버튼에 빨간 점이 켜지고, 앱으로 돌아오면 다시 그린다 | US-1, US-6 |
 
@@ -77,11 +77,11 @@ HUD의 달력 버튼(`AttendanceButton`)을 누르면 `UI_AttendancePopup`을 �
 
 ---
 
-## 이슈 3. 출석 기록을 계정별로 저장하기
+## 이슈 3. 다시 켜도 받은 출석이 내 계정에 남기
 
 ### 설명
 
-받은 기록(받은 칸 수, 마지막 수령 날짜)을 로그인한 계정의 PlayerPrefs에 저장하고, 시작할 때 불러온다(ADR-4). 재화를 주기 전에 저장한다(ADR-5). 로그인한 계정이 없으면 받을 수 없게 둔다.
+오늘 받은 출석이 게임을 다시 켜도 팝업에 "받음"으로 남고, 같은 날 다시 받을 수 없다. 다른 계정으로 로그인하면 그 계정의 출석이 따로 보인다. 이를 위해 받은 기록(받은 칸 수, 마지막 수령 날짜)을 로그인한 계정의 PlayerPrefs에 저장하고, 시작할 때 불러온다(ADR-4). 재화를 주기 전에 저장해, 받은 직후 꺼져도 보상을 두 번 받지 않는다(ADR-5). 로그인한 계정이 없으면 받을 수 없게 둔다. 화면 코드는 이슈 2의 것을 그대로 쓴다.
 
 - Repository: `IAttendanceRepository`, `PlayerPrefsAttendanceRepository(email)`
   - `{이메일}_Attendance_LastClaimDate` (`yyyy-MM-dd`, `InvariantCulture`), `{이메일}_Attendance_ClaimedCount` (1~7)
@@ -98,7 +98,8 @@ HUD의 달력 버튼(`AttendanceButton`)을 누르면 `UI_AttendancePopup`을 �
 
 - Given 오늘 1일차를 받은 계정, When 플레이를 멈췄다가 다시 시작해 팝업을 연다, Then 1칸이 받음이고 `ClaimButton`이 비활성이며, 재화는 한 번 받은 만큼만 늘어 있다.
 - Given A 계정은 오늘 받았고 B 계정은 받은 적이 없다, When B 계정으로 로그인해 팝업을 연다, Then B 계정은 1칸을 받을 수 있다.
-- Given 받은 기록을 저장한 뒤, When PlayerPrefs의 두 키를 확인한다, Then `{이메일}_Attendance_LastClaimDate`에 오늘 날짜(`yyyy-MM-dd`), `{이메일}_Attendance_ClaimedCount`에 1이 들어 있다.
+- Given 처음 출석하는 계정으로 팝업을 열었다, When 1칸을 받자마자 플레이를 멈추고 다시 시작해 팝업을 연다, Then 1칸이 받음이고 다시 받을 수 없으며, 재화는 한 번만 늘어 있다. (수령 순서: 출석 기록 저장 → 재화 지급, ADR-5)
+- Given 받은 기록을 저장한 뒤, When PlayerPrefs의 두 키를 확인한다, Then `{이메일}_Attendance_LastClaimDate`에 오늘 날짜(`yyyy-MM-dd`), `{이메일}_Attendance_ClaimedCount`에 1이 들어 있다. (위 화면 동작을 뒷받침하는 확인)
 - Given 출석 키에 읽을 수 없는 날짜나 1~7 밖의 칸 수가 저장되어 있다, When 플레이를 시작해 팝업을 연다, Then Console에 경고 로그가 한 줄 남고, 1칸을 받을 수 있는 처음 상태로 보인다.
 - Given 출석 키가 없는 새 계정, When 플레이를 시작한다, Then 출석 경고 로그가 남지 않는다.
 - Given 로그인하지 않았다, When SampleScene을 바로 시작한다, Then 출석 경고 로그가 남고 받을 수 없다.
