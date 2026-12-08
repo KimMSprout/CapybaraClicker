@@ -77,18 +77,18 @@ Domain이 아니어서 EditMode로 시험하지 않는다(ADR-6). 아래 "Play�
 
 - [ ] [정상] Attendance 생성자 — 받은 날짜 없이 0칸으로 만들면 LastClaimDate는 null이다
 - [ ] [정상] Attendance 생성자 — 받은 날짜 없이 0칸으로 만들면 ClaimedCount는 0이다
-- [ ] [정상] Attendance.CanClaim — 처음 출석하는 상태(0칸, 날짜 없음)에서 오늘 날짜로 물으면 true다 (완료 조건)
+- [ ] [정상] Attendance.CanClaim — 날짜 없이 0칸인 처음 상태에서 오늘 날짜로 물으면 true다 (완료 조건)
 - [ ] [정상] Attendance.GetCurrentDay — 처음 출석하는 상태에서 오늘 날짜로 물으면 1이다 (완료 조건)
-- [ ] [정상] Attendance.GetSlotState — 처음 출석하는 상태에서 오늘 날짜로 1~7칸을 물으면 Done인 칸은 0개다 (완료 조건)
+- [ ] [정상] Attendance.GetSlotState — 처음 출석하는 상태에서 오늘 날짜로 1에서 7칸을 물으면 Done인 칸은 0개다 (완료 조건)
 - [ ] [정상] Attendance.GetSlotState — 처음 출석하는 상태에서 오늘 날짜로 1칸을 물으면 Ready다 (완료 조건)
-- [ ] [정상] Attendance.GetSlotState — 처음 출석하는 상태에서 오늘 날짜로 2~7칸을 물으면 모두 Wait다 (완료 조건)
+- [ ] [정상] Attendance.GetSlotState — 처음 출석하는 상태에서 오늘 날짜로 2에서 7칸을 물으면 모두 Wait다 (완료 조건)
 - [ ] [정상] Attendance.Claim — 처음 출석하는 상태에서 오늘 받으면 1을 돌려준다 (완료 조건)
 - [ ] [정상] Attendance.Claim — 처음 출석하는 상태에서 오늘 받으면 ClaimedCount는 1이다 (완료 조건)
 - [ ] [정상] Attendance.Claim — 처음 출석하는 상태에서 오늘 받은 뒤 같은 날 CanClaim은 false다
 - [ ] [정상] Attendance.CanClaim — 오늘 9시에 1칸을 받은 상태에서 오늘 18시로 물으면 false다 (완료 조건)
 - [ ] [정상] Attendance.GetCurrentDay — 오늘 9시에 1칸을 받은 상태에서 오늘 18시로 물으면 1이다 (완료 조건)
 - [ ] [정상] Attendance.GetSlotState — 오늘 9시에 1칸을 받은 상태에서 오늘 18시로 1칸을 물으면 Done이다 (완료 조건)
-- [ ] [정상] Attendance.GetSlotState — 오늘 9시에 1칸을 받은 상태에서 오늘 18시로 2~7칸을 물으면 모두 Wait다 (완료 조건)
+- [ ] [정상] Attendance.GetSlotState — 오늘 9시에 1칸을 받은 상태에서 오늘 18시로 2에서 7칸을 물으면 모두 Wait다 (완료 조건)
 
 ### [경계]
 

@@ -226,7 +226,7 @@ public class AttendanceTests
     }
 
     [Test]
-    public void 처음_출석하는_상태0칸_날짜_없음에서_오늘_날짜로_물으면_true다()
+    public void 날짜_없이_0칸인_처음_상태에서_오늘_날짜로_물으면_true다()
     {
         // 준비: 처음 출석하는 상태
         Attendance attendance = new Attendance(null, 0);
