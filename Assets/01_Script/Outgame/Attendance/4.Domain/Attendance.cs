@@ -39,8 +39,8 @@ public class Attendance : IReadOnlyAttendance
             return true;
         }
 
-        // 마지막으로 받은 날보다 뒤의 날짜일 때만 받을 수 있다. 같은 날이나 과거 날짜는 막는다
-        return GetDaysSinceLastClaim(today) >= 1;
+        // 마지막으로 받은 날보다 뒤의 날짜일 때만 받을 수 있다
+        return (today.Date - LastClaimDate.Value).Days >= 1;
     }
 
     public int GetCurrentDay(DateTime today)
@@ -52,7 +52,7 @@ public class Attendance : IReadOnlyAttendance
         }
 
         // 오늘 이미 받았거나 날짜가 과거로 돌아갔으면 받은 칸 수만큼의 일차에 머문다
-        int days = GetDaysSinceLastClaim(today);
+        int days = (today.Date - LastClaimDate.Value).Days;
         if (days <= 0)
         {
             return ClaimedCount;
@@ -106,11 +106,5 @@ public class Attendance : IReadOnlyAttendance
         LastClaimDate = today.Date;
         ClaimedCount = day;
         return day;
-    }
-
-    private int GetDaysSinceLastClaim(DateTime today)
-    {
-        // 날짜끼리만 빼서 시각과 상관없이 며칠 차이인지 구한다
-        return (today.Date - LastClaimDate.Value).Days;
     }
 }
