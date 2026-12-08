@@ -43,36 +43,36 @@ public class Attendance : IReadOnlyAttendance
 
 ### [정상]
 
-- [ ] [정상] Attendance.CanClaim — 어제 3칸을 받은 상태에서 오늘 날짜로 물으면 true다 (완료 조건)
-- [ ] [정상] Attendance.GetCurrentDay — 어제 3칸을 받은 상태에서 오늘 날짜로 물으면 4다 (완료 조건)
-- [ ] [정상] Attendance.GetSlotState — 어제 3칸을 받은 상태에서 오늘 날짜로 1에서 3칸을 물으면 모두 Done이다 (완료 조건)
-- [ ] [정상] Attendance.GetSlotState — 어제 3칸을 받은 상태에서 오늘 날짜로 4칸을 물으면 Ready다 (완료 조건)
-- [ ] [정상] Attendance.GetSlotState — 어제 3칸을 받은 상태에서 오늘 날짜로 5에서 7칸을 물으면 모두 Wait다 (완료 조건)
-- [ ] [정상] Attendance.Claim — 어제 3칸을 받은 상태에서 오늘 받으면 4를 돌려준다 (완료 조건)
-- [ ] [정상] Attendance.Claim — 어제 3칸을 받은 상태에서 오늘 받으면 ClaimedCount는 4다 (완료 조건)
-- [ ] [정상] Attendance.Claim — 어제 3칸을 받은 상태에서 오늘 받으면 LastClaimDate는 오늘이다 (완료 조건)
-- [ ] [정상] Attendance.GetSlotState — 오늘 4칸을 받은 상태에서 같은 날 1에서 4칸을 물으면 모두 Done이다 (완료 조건)
-- [ ] [정상] Attendance.GetSlotState — 오늘 4칸을 받은 상태에서 같은 날 5에서 7칸을 물으면 모두 Wait다 (완료 조건)
-- [ ] [정상] Attendance.CanClaim — 그저께 3칸을 받은 상태에서 오늘 날짜로 물으면 true다 (완료 조건)
-- [ ] [정상] Attendance.GetCurrentDay — 그저께 3칸을 받은 상태에서 오늘 날짜로 물으면 1이다 (완료 조건)
-- [ ] [정상] Attendance.GetSlotState — 그저께 3칸을 받은 상태에서 오늘 날짜로 1칸을 물으면 Ready다 (완료 조건)
-- [ ] [정상] Attendance.GetSlotState — 그저께 3칸을 받은 상태에서 오늘 날짜로 2에서 7칸을 물으면 모두 Wait다 (완료 조건)
+- [x] [정상] Attendance.CanClaim — 어제 3칸을 받은 상태에서 오늘 날짜로 물으면 true다 (완료 조건)
+- [x] [정상] Attendance.GetCurrentDay — 어제 3칸을 받은 상태에서 오늘 날짜로 물으면 4다 (완료 조건)
+- [x] [정상] Attendance.GetSlotState — 어제 3칸을 받은 상태에서 오늘 날짜로 1에서 3칸을 물으면 모두 Done이다 (완료 조건)
+- [x] [정상] Attendance.GetSlotState — 어제 3칸을 받은 상태에서 오늘 날짜로 4칸을 물으면 Ready다 (완료 조건)
+- [x] [정상] Attendance.GetSlotState — 어제 3칸을 받은 상태에서 오늘 날짜로 5에서 7칸을 물으면 모두 Wait다 (완료 조건)
+- [x] [정상] Attendance.Claim — 어제 3칸을 받은 상태에서 오늘 받으면 4를 돌려준다 (완료 조건)
+- [x] [정상] Attendance.Claim — 어제 3칸을 받은 상태에서 오늘 받으면 ClaimedCount는 4다 (완료 조건)
+- [x] [정상] Attendance.Claim — 어제 3칸을 받은 상태에서 오늘 받으면 LastClaimDate는 오늘이다 (완료 조건)
+- [x] [정상] Attendance.GetSlotState — 오늘 4칸을 받은 상태에서 같은 날 1에서 4칸을 물으면 모두 Done이다 (완료 조건)
+- [x] [정상] Attendance.GetSlotState — 오늘 4칸을 받은 상태에서 같은 날 5에서 7칸을 물으면 모두 Wait다 (완료 조건)
+- [x] [정상] Attendance.CanClaim — 그저께 3칸을 받은 상태에서 오늘 날짜로 물으면 true다 (완료 조건)
+- [x] [정상] Attendance.GetCurrentDay — 그저께 3칸을 받은 상태에서 오늘 날짜로 물으면 1이다 (완료 조건)
+- [x] [정상] Attendance.GetSlotState — 그저께 3칸을 받은 상태에서 오늘 날짜로 1칸을 물으면 Ready다 (완료 조건)
+- [x] [정상] Attendance.GetSlotState — 그저께 3칸을 받은 상태에서 오늘 날짜로 2에서 7칸을 물으면 모두 Wait다 (완료 조건)
 
 ### [경계]
 
-- [ ] [경계] Attendance.CanClaim — 어제 23시 59분에 3칸을 받은 상태에서 오늘 0시 1분으로 물으면 true다 (완료 조건)
-- [ ] [경계] Attendance.GetCurrentDay — 어제 23시 59분에 3칸을 받은 상태에서 오늘 0시 1분으로 물으면 4다 (완료 조건)
-- [ ] [경계] Attendance.GetSlotState — 오늘 7칸을 받은 상태에서 같은 날 1에서 7칸을 물으면 모두 Done이다 (완료 조건)
-- [ ] [경계] Attendance.GetCurrentDay — 어제 7칸을 받은 상태에서 오늘 날짜로 물으면 1이다 (완료 조건)
-- [ ] [경계] Attendance.GetSlotState — 어제 7칸을 받은 상태에서 오늘 날짜로 1칸을 물으면 Ready다 (완료 조건)
-- [ ] [경계] Attendance.GetSlotState — 어제 7칸을 받은 상태에서 오늘 날짜로 2에서 7칸을 물으면 모두 Wait다 (완료 조건)
-- [ ] [경계] Attendance.Claim — 어제 7칸을 받은 상태에서 오늘 받으면 1을 돌려준다
-- [ ] [경계] Attendance.CanClaim — 오늘 3칸을 받은 상태에서 어제 날짜로 물으면 false다 (완료 조건)
-- [ ] [경계] Attendance.GetCurrentDay — 오늘 3칸을 받은 상태에서 어제 날짜로 물으면 3이다 (완료 조건)
+- [x] [경계] Attendance.CanClaim — 어제 23시 59분에 3칸을 받은 상태에서 오늘 0시 1분으로 물으면 true다 (완료 조건)
+- [x] [경계] Attendance.GetCurrentDay — 어제 23시 59분에 3칸을 받은 상태에서 오늘 0시 1분으로 물으면 4다 (완료 조건)
+- [x] [경계] Attendance.GetSlotState — 오늘 7칸을 받은 상태에서 같은 날 1에서 7칸을 물으면 모두 Done이다 (완료 조건)
+- [x] [경계] Attendance.GetCurrentDay — 어제 7칸을 받은 상태에서 오늘 날짜로 물으면 1이다 (완료 조건)
+- [x] [경계] Attendance.GetSlotState — 어제 7칸을 받은 상태에서 오늘 날짜로 1칸을 물으면 Ready다 (완료 조건)
+- [x] [경계] Attendance.GetSlotState — 어제 7칸을 받은 상태에서 오늘 날짜로 2에서 7칸을 물으면 모두 Wait다 (완료 조건)
+- [x] [경계] Attendance.Claim — 어제 7칸을 받은 상태에서 오늘 받으면 1을 돌려준다
+- [x] [경계] Attendance.CanClaim — 오늘 3칸을 받은 상태에서 어제 날짜로 물으면 false다 (완료 조건)
+- [x] [경계] Attendance.GetCurrentDay — 오늘 3칸을 받은 상태에서 어제 날짜로 물으면 3이다 (완료 조건)
 
 ### [예외]
 
-- [ ] [예외] Attendance.Claim — 오늘 3칸을 받은 상태에서 어제 날짜로 받으면 InvalidOperationException을 던진다
+- [x] [예외] Attendance.Claim — 오늘 3칸을 받은 상태에서 어제 날짜로 받으면 InvalidOperationException을 던진다
 
 ## Play로 확인
 
