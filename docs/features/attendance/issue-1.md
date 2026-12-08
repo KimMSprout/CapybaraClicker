@@ -60,7 +60,7 @@ public const int DaysPerCycle = 7;
 
 ### 테스트 준비 메모
 
-- 보상 값은 `[SerializeField] private` 필드라 생성자가 없다. 테스트에서는 리플렉션으로 `_currencyType`, `_amount`를 넣어 만든다(NaN도 넣을 수 있어야 하므로 `JsonUtility`보다 안전하다).
+- 보상 값은 `[SerializeField] private` 필드라 생성자가 없다. 테스트에서는 Inspector와 같은 직렬화 경로인 `JsonUtility.FromJson`으로 `_currencyType`, `_amount`를 넣어 만든다. 리플렉션으로 private에 닿지 않는다(`tdd-red` 규칙). NaN과 `CurrencyType.Count`도 이 방법으로 들어가는 것을 확인했다.
 - 에셋은 `AssetDatabase.LoadAssetAtPath<AttendanceRewardTableSO>("Assets/07_Data/AttendanceRewardTable.asset")`로 읽는다.
 - 기본값의 숫자(골드 100, 젬 5)는 고정하지 않는다. 기획이 바꾸는 값이다(이슈 1 넷째 완료 조건).
 
