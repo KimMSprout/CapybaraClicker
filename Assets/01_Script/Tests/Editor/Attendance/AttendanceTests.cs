@@ -620,4 +620,314 @@ public class AttendanceTests
         // 실행과 확인: ArgumentOutOfRangeException을 던진다
         Assert.Throws<ArgumentOutOfRangeException>(() => reward.ToCurrency());
     }
+
+    // 이슈 4: 다음 날 이어서 받기
+    [Test]
+    public void 어제_3칸을_받은_상태에서_오늘_날짜로_물으면_true다()
+    {
+        // 준비: 어제 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddDays(-1), 3);
+
+        // 실행
+        bool canClaim = attendance.CanClaim(Today);
+
+        // 확인: 받을 수 있다
+        Assert.That(canClaim, Is.True);
+    }
+
+    [Test]
+    public void 어제_3칸을_받은_상태에서_오늘_날짜로_물으면_4다()
+    {
+        // 준비: 어제 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddDays(-1), 3);
+
+        // 실행
+        int day = attendance.GetCurrentDay(Today);
+
+        // 확인: 4일차다
+        Assert.That(day, Is.EqualTo(4));
+    }
+
+    [Test]
+    public void 어제_3칸을_받은_상태에서_오늘_날짜로_1에서_3칸을_물으면_모두_Done이다()
+    {
+        // 준비: 어제 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddDays(-1), 3);
+
+        // 실행과 확인: 1에서 3칸이 모두 받음이다
+        for (int day = 1; day <= 3; day++)
+        {
+            Assert.That(attendance.GetSlotState(day, Today), Is.EqualTo(AttendanceSlotState.Done), $"{day}칸");
+        }
+    }
+
+    [Test]
+    public void 어제_3칸을_받은_상태에서_오늘_날짜로_4칸을_물으면_Ready다()
+    {
+        // 준비: 어제 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddDays(-1), 3);
+
+        // 실행
+        AttendanceSlotState state = attendance.GetSlotState(4, Today);
+
+        // 확인: 받을 수 있음이다
+        Assert.That(state, Is.EqualTo(AttendanceSlotState.Ready));
+    }
+
+    [Test]
+    public void 어제_3칸을_받은_상태에서_오늘_날짜로_5에서_7칸을_물으면_모두_Wait다()
+    {
+        // 준비: 어제 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddDays(-1), 3);
+
+        // 실행과 확인: 5에서 7칸이 모두 대기다
+        for (int day = 5; day <= Attendance.DaysPerCycle; day++)
+        {
+            Assert.That(attendance.GetSlotState(day, Today), Is.EqualTo(AttendanceSlotState.Wait), $"{day}칸");
+        }
+    }
+
+    [Test]
+    public void 어제_3칸을_받은_상태에서_오늘_받으면_4를_돌려준다()
+    {
+        // 준비: 어제 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddDays(-1), 3);
+
+        // 실행
+        int day = attendance.Claim(Today);
+
+        // 확인: 4일차를 받았다
+        Assert.That(day, Is.EqualTo(4));
+    }
+
+    [Test]
+    public void 어제_3칸을_받은_상태에서_오늘_받으면_ClaimedCount는_4다()
+    {
+        // 준비: 어제 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddDays(-1), 3);
+
+        // 실행
+        attendance.Claim(Today);
+
+        // 확인: 받은 칸 수가 4다
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(4));
+    }
+
+    [Test]
+    public void 어제_3칸을_받은_상태에서_오늘_받으면_LastClaimDate는_오늘이다()
+    {
+        // 준비: 어제 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddDays(-1), 3);
+
+        // 실행
+        attendance.Claim(Today);
+
+        // 확인: 마지막 수령 날짜가 오늘이다
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(Today));
+    }
+
+    [Test]
+    public void 오늘_4칸을_받은_상태에서_같은_날_1에서_4칸을_물으면_모두_Done이다()
+    {
+        // 준비: 오늘 4칸을 받은 출석
+        Attendance attendance = new Attendance(Today, 4);
+
+        // 실행과 확인: 1에서 4칸이 모두 받음이다
+        for (int day = 1; day <= 4; day++)
+        {
+            Assert.That(attendance.GetSlotState(day, Today), Is.EqualTo(AttendanceSlotState.Done), $"{day}칸");
+        }
+    }
+
+    [Test]
+    public void 오늘_4칸을_받은_상태에서_같은_날_5에서_7칸을_물으면_모두_Wait다()
+    {
+        // 준비: 오늘 4칸을 받은 출석
+        Attendance attendance = new Attendance(Today, 4);
+
+        // 실행과 확인: 5에서 7칸이 모두 대기다
+        for (int day = 5; day <= Attendance.DaysPerCycle; day++)
+        {
+            Assert.That(attendance.GetSlotState(day, Today), Is.EqualTo(AttendanceSlotState.Wait), $"{day}칸");
+        }
+    }
+
+    [Test]
+    public void 그저께_3칸을_받은_상태에서_오늘_날짜로_물으면_true다()
+    {
+        // 준비: 그저께 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddDays(-2), 3);
+
+        // 실행
+        bool canClaim = attendance.CanClaim(Today);
+
+        // 확인: 받을 수 있다
+        Assert.That(canClaim, Is.True);
+    }
+
+    [Test]
+    public void 그저께_3칸을_받은_상태에서_오늘_날짜로_물으면_1이다()
+    {
+        // 준비: 그저께 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddDays(-2), 3);
+
+        // 실행
+        int day = attendance.GetCurrentDay(Today);
+
+        // 확인: 1일차로 돌아간다
+        Assert.That(day, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 그저께_3칸을_받은_상태에서_오늘_날짜로_1칸을_물으면_Ready다()
+    {
+        // 준비: 그저께 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddDays(-2), 3);
+
+        // 실행
+        AttendanceSlotState state = attendance.GetSlotState(1, Today);
+
+        // 확인: 받을 수 있음이다
+        Assert.That(state, Is.EqualTo(AttendanceSlotState.Ready));
+    }
+
+    [Test]
+    public void 그저께_3칸을_받은_상태에서_오늘_날짜로_2에서_7칸을_물으면_모두_Wait다()
+    {
+        // 준비: 그저께 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddDays(-2), 3);
+
+        // 실행과 확인: 2에서 7칸이 모두 대기다
+        for (int day = 2; day <= Attendance.DaysPerCycle; day++)
+        {
+            Assert.That(attendance.GetSlotState(day, Today), Is.EqualTo(AttendanceSlotState.Wait), $"{day}칸");
+        }
+    }
+
+    [Test]
+    public void 어제_23시_59분에_3칸을_받은_상태에서_오늘_0시_1분으로_물으면_true다()
+    {
+        // 준비: 어제 23시 59분에 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddMinutes(-1), 3);
+
+        // 실행
+        bool canClaim = attendance.CanClaim(Today.AddMinutes(1));
+
+        // 확인: 받을 수 있다
+        Assert.That(canClaim, Is.True);
+    }
+
+    [Test]
+    public void 어제_23시_59분에_3칸을_받은_상태에서_오늘_0시_1분으로_물으면_4다()
+    {
+        // 준비: 어제 23시 59분에 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddMinutes(-1), 3);
+
+        // 실행
+        int day = attendance.GetCurrentDay(Today.AddMinutes(1));
+
+        // 확인: 4일차다
+        Assert.That(day, Is.EqualTo(4));
+    }
+
+    [Test]
+    public void 오늘_7칸을_받은_상태에서_같은_날_1에서_7칸을_물으면_모두_Done이다()
+    {
+        // 준비: 오늘 7칸을 받은 출석
+        Attendance attendance = new Attendance(Today, 7);
+
+        // 실행과 확인: 1에서 7칸이 모두 받음이다
+        for (int day = 1; day <= Attendance.DaysPerCycle; day++)
+        {
+            Assert.That(attendance.GetSlotState(day, Today), Is.EqualTo(AttendanceSlotState.Done), $"{day}칸");
+        }
+    }
+
+    [Test]
+    public void 어제_7칸을_받은_상태에서_오늘_날짜로_물으면_1이다()
+    {
+        // 준비: 어제 7칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddDays(-1), 7);
+
+        // 실행
+        int day = attendance.GetCurrentDay(Today);
+
+        // 확인: 새 주기의 1일차다
+        Assert.That(day, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 어제_7칸을_받은_상태에서_오늘_날짜로_1칸을_물으면_Ready다()
+    {
+        // 준비: 어제 7칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddDays(-1), 7);
+
+        // 실행
+        AttendanceSlotState state = attendance.GetSlotState(1, Today);
+
+        // 확인: 받을 수 있음이다
+        Assert.That(state, Is.EqualTo(AttendanceSlotState.Ready));
+    }
+
+    [Test]
+    public void 어제_7칸을_받은_상태에서_오늘_날짜로_2에서_7칸을_물으면_모두_Wait다()
+    {
+        // 준비: 어제 7칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddDays(-1), 7);
+
+        // 실행과 확인: 2에서 7칸이 모두 대기다
+        for (int day = 2; day <= Attendance.DaysPerCycle; day++)
+        {
+            Assert.That(attendance.GetSlotState(day, Today), Is.EqualTo(AttendanceSlotState.Wait), $"{day}칸");
+        }
+    }
+
+    [Test]
+    public void 어제_7칸을_받은_상태에서_오늘_받으면_1을_돌려준다()
+    {
+        // 준비: 어제 7칸을 받은 출석
+        Attendance attendance = new Attendance(Today.AddDays(-1), 7);
+
+        // 실행
+        int day = attendance.Claim(Today);
+
+        // 확인: 1일차를 받았다
+        Assert.That(day, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 오늘_3칸을_받은_상태에서_어제_날짜로_물으면_false다()
+    {
+        // 준비: 오늘 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today, 3);
+
+        // 실행
+        bool canClaim = attendance.CanClaim(Today.AddDays(-1));
+
+        // 확인: 받을 수 없다
+        Assert.That(canClaim, Is.False);
+    }
+
+    [Test]
+    public void 오늘_3칸을_받은_상태에서_어제_날짜로_물으면_3이다()
+    {
+        // 준비: 오늘 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today, 3);
+
+        // 실행
+        int day = attendance.GetCurrentDay(Today.AddDays(-1));
+
+        // 확인: 받은 칸 수 그대로 3일차다
+        Assert.That(day, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void 오늘_3칸을_받은_상태에서_어제_날짜로_받으면_InvalidOperationException을_던진다()
+    {
+        // 준비: 오늘 3칸을 받은 출석
+        Attendance attendance = new Attendance(Today, 3);
+
+        // 실행과 확인: InvalidOperationException을 던진다
+        Assert.Throws<InvalidOperationException>(() => attendance.Claim(Today.AddDays(-1)));
+    }
 }
