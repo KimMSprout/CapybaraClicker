@@ -12,6 +12,7 @@ paths:
 
 - 기능(도메인)마다 `Outgame/<도메인>/`을 만들고, 그 안을 계층 번호 폴더 `2.UseCase`, `3.Manager`, `4.Domain`, `5.Repository`로 나눕니다. 쓰지 않는 계층의 폴더는 만들지 않습니다.
 - 1.Presentation은 화면이므로 `UI/<도메인>/`에 둡니다. 예: `UI/Upgrade/UI_UpgradeItem.cs`.
+- 두 기능 이상이 같은 일로 쓰는 것만 `Outgame/Common/`에 둡니다. 안은 기능 폴더와 같은 계층 번호 폴더로 나눕니다. 예: 출석과 룰렛이 쓰는 `Common/4.Domain/IDateProvider.cs`, `Common/5.Repository/LocalDateProvider.cs`.
 
 ## 다섯 계층
 
@@ -41,6 +42,7 @@ paths:
 - **기획 값 (Domain)**: 예: `UpgradeSpec`, `UpgradeSpecTableSO`. Inspector에서 넣고 코드는 읽기만 합니다. 플레이 중에 바뀌는 값은 넣지 않고, 에셋은 `07_Data`에 둡니다.
 - **저장소 (Repository)**: 저장 형식(키, 문자열 변환)은 저장소 안에만 둡니다. 매니저가 `Awake`에서 불러오고 바뀔 때마다 저장합니다. 읽은 값이 잘못됐으면 기본값이나 허용 범위로 맞춥니다.
 - **유스케이스 (UseCase)**: 상태를 들지 않는 일반 C# 클래스입니다. 할 수 있는지 묻는 메서드와 실행하는 메서드를 함께 둡니다. 실행 메서드는 확인하고, 재화를 낸 다음에 상태를 바꿉니다.
+  - 실행 메서드는 성공 여부를 `bool`로 돌려줍니다. 부른 쪽이 결과 값을 곧바로 써야 하면(예: 룰렛 당첨 칸 번호) `out`으로 함께 돌려줍니다. 예: `bool Execute(out int slotIndex)`. 이런 일회성 결과를 매니저 상태나 별도 이벤트로 남기지 않습니다.
 
 ## 숫자
 
