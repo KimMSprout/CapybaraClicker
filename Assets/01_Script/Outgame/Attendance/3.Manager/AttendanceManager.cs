@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // 로그인한 계정의 출석 상태와 일차별 보상을 들고, 오늘 날짜는 IDateProvider에 물어 넘기며, 보상을 받으면 저장한 뒤 이벤트로 알린다.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
-    [SerializeField] private AttendanceRewardTableSO _rewardTable;
+    // 로딩 단계에서 서버에서 받아 기기에 저장해 둔 보상표를 읽는 곳
+    private readonly IAttendanceRewardRepository _rewardRepository = new ApiAttendanceRewardRepository();
 
     // 0번 칸이 1일차 보상이다
     private readonly Currency[] _rewards = new Currency[Attendance.DaysPerCycle];
@@ -36,22 +38,22 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
             return;
         }
 
-        // 보상 테이블이 연결되지 않았으면 만들 수 없다
-        if (_rewardTable == null)
+        // 로딩 단계에서 받아 둔 보상표가 없으면 만들 수 없다
+        if (!_rewardRepository.TryLoad(out IReadOnlyList<AttendanceReward> rewardTable))
         {
-            throw new InvalidOperationException($"{nameof(AttendanceManager)}에 출석 보상 테이블이 연결되지 않았습니다.");
+            throw new InvalidOperationException("기기에 저장된 출석 보상표가 없습니다. 로그인 씬에서 시작해 보상표를 받아 주세요.");
         }
 
         // 보상은 일차마다 한 칸씩, 정확히 7칸이어야 한다
-        if (_rewardTable.Rewards.Count != Attendance.DaysPerCycle)
+        if (rewardTable.Count != Attendance.DaysPerCycle)
         {
-            throw new InvalidOperationException($"출석 보상 테이블에는 {Attendance.DaysPerCycle}칸이 있어야 합니다. (지금 {_rewardTable.Rewards.Count}칸)");
+            throw new InvalidOperationException($"출석 보상 테이블에는 {Attendance.DaysPerCycle}칸이 있어야 합니다. (지금 {rewardTable.Count}칸)");
         }
 
         // 칸마다 재화로 바꾸고, 비어 있거나 0 이하인 보상은 막는다
         for (int i = 0; i < _rewards.Length; i++)
         {
-            AttendanceReward reward = _rewardTable.Rewards[i];
+            AttendanceReward reward = rewardTable[i];
             if (reward == null || reward.Amount <= 0)
             {
                 throw new InvalidOperationException($"출석 보상 테이블의 {i + 1}일차 보상은 0보다 커야 합니다.");

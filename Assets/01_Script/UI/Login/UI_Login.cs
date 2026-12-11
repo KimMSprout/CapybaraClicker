@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 로그인 화면. 이메일·비밀번호로 로그인하고, 성공하면 로딩 화면을 보이며 게임 씬을 연다.
+// 로그인 화면. 이메일·비밀번호로 로그인하고, 성공하면 로딩 화면을 보이며 출석 보상표를 받은 뒤 게임 씬을 연다.
 public class UI_Login : MonoBehaviour
 {
     private const string GameSceneName = "SampleScene";
@@ -25,12 +25,14 @@ public class UI_Login : MonoBehaviour
     private readonly PasswordSpecification _passwordSpec = new PasswordSpecification();
 
     private LogInOrRegisterUseCase _logInOrRegisterUseCase;
+    private DownloadAttendanceRewardsUseCase _downloadAttendanceRewardsUseCase;
     private bool _isLoading;
 
     private void Start()
     {
-        // 가입·로그인 유스케이스를 만든다
+        // 가입·로그인 유스케이스와 출석 보상표 받기 유스케이스를 만든다
         _logInOrRegisterUseCase = new LogInOrRegisterUseCase();
+        _downloadAttendanceRewardsUseCase = new DownloadAttendanceRewardsUseCase();
 
         // 처음에는 안내 글을 비우고, 아직 입력이 없으므로 로그인 버튼을 막아 둔다
         _messageText.text = string.Empty;
@@ -108,6 +110,22 @@ public class UI_Login : MonoBehaviour
         // 로그인 화면을 끄고 로딩 화면을 켠다
         _loginPanel.SetActive(false);
         _loadingPanel.SetActive(true);
+        _progressSlider.value = 0f;
+        _progressText.text = "0%";
+
+        // 게임 씬의 출석 매니저가 쓸 보상표를 먼저 받아 둔다
+        bool isRewardReady = false;
+        yield return _downloadAttendanceRewardsUseCase.Execute(isReady => isRewardReady = isReady);
+
+        // 쓸 보상표가 없으면 로그인 화면으로 돌아가 다시 누르게 한다
+        if (!isRewardReady)
+        {
+            _loadingPanel.SetActive(false);
+            _loginPanel.SetActive(true);
+            _messageText.text = "출석 보상 정보를 받지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.";
+            _isLoading = false;
+            yield break;
+        }
 
         // 게임 씬을 비동기로 불러온다
         AsyncOperation operation = SceneManager.LoadSceneAsync(GameSceneName);

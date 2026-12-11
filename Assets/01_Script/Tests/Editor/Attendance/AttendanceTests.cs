@@ -1,8 +1,5 @@
 using System;
-using System.Globalization;
 using NUnit.Framework;
-using UnityEditor;
-using UnityEngine;
 
 // Attendance 엔티티의 출석 규칙(날짜 차이로 일차 계산, 7일 주기, 빠뜨리면 1일차, 과거 날짜 막기, 칸 상태)과 출석 보상 기획 값을 확인한다.
 public class AttendanceTests
@@ -502,14 +499,12 @@ public class AttendanceTests
         Assert.Throws<InvalidOperationException>(() => attendance.Claim(Today.AddHours(18)));
     }
 
-    // 이슈 1: 보상 한 칸을 재화로 바꾸는 규칙과 실제 보상 표 에셋의 모양
-    private const string RewardTablePath = "Assets/07_Data/AttendanceRewardTable.asset";
+    // 이슈 1: 보상 한 칸을 재화로 바꾸는 규칙. 보상표 모양은 AttendanceRewardCsvParserTests가 확인한다
 
-    // Inspector처럼 직렬화 값으로 보상 한 칸을 만든다. 생성자가 없는 기획 값이라 JsonUtility를 쓴다.
+    // 보상 한 칸을 만든다
     private static AttendanceReward CreateReward(CurrencyType currencyType, double amount)
     {
-        string json = $"{{\"_currencyType\":{(int)currencyType},\"_amount\":{amount.ToString(CultureInfo.InvariantCulture)}}}";
-        return JsonUtility.FromJson<AttendanceReward>(json);
+        return new AttendanceReward(currencyType, amount);
     }
 
     [Test]
@@ -536,46 +531,6 @@ public class AttendanceTests
 
         // 확인: 젬 5 재화다
         Assert.That(currency, Is.EqualTo(new Currency(CurrencyType.Gem, 5)));
-    }
-
-    [Test]
-    public void 기본_보상_표_에셋을_읽으면_칸_수가_DaysPerCycle과_같다()
-    {
-        // 준비: 기본 보상 표 에셋
-        AttendanceRewardTableSO table = AssetDatabase.LoadAssetAtPath<AttendanceRewardTableSO>(RewardTablePath);
-
-        // 실행
-        int count = table.Rewards.Count;
-
-        // 확인: 칸 수가 DaysPerCycle과 같다
-        Assert.That(count, Is.EqualTo(Attendance.DaysPerCycle));
-    }
-
-    [Test]
-    public void 기본_보상_표_에셋을_읽으면_모든_칸의_양이_0보다_크다()
-    {
-        // 준비: 기본 보상 표 에셋
-        AttendanceRewardTableSO table = AssetDatabase.LoadAssetAtPath<AttendanceRewardTableSO>(RewardTablePath);
-
-        // 실행과 확인: 칸마다 양이 0보다 크다
-        for (int i = 0; i < table.Rewards.Count; i++)
-        {
-            Assert.That(table.Rewards[i].Amount, Is.GreaterThan(0), $"{i + 1}일차 보상의 양");
-        }
-    }
-
-    [Test]
-    public void 기본_보상_표_에셋의_모든_칸을_재화로_바꾸면_예외가_나지_않는다()
-    {
-        // 준비: 기본 보상 표 에셋
-        AttendanceRewardTableSO table = AssetDatabase.LoadAssetAtPath<AttendanceRewardTableSO>(RewardTablePath);
-
-        // 실행과 확인: 칸마다 재화로 바꿔도 예외가 나지 않는다
-        for (int i = 0; i < table.Rewards.Count; i++)
-        {
-            AttendanceReward reward = table.Rewards[i];
-            Assert.DoesNotThrow(() => reward.ToCurrency(), $"{i + 1}일차 보상");
-        }
     }
 
     [Test]
