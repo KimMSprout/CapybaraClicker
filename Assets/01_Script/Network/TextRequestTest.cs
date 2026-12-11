@@ -6,7 +6,7 @@ using UnityEngine.Serialization;
 // 웹 요청으로 주소의 텍스트를 받아 와 Console에 출력하는 테스트 클래스
 public class TextRequestTest : MonoBehaviour
 {
-    [SerializeField, FormerlySerializedAs("url")] private string _url = "https://yuchan1203.github.io/YuchanWiki/";
+    [SerializeField, FormerlySerializedAs("url")] private string _url;
 
     private void Start()
     {
