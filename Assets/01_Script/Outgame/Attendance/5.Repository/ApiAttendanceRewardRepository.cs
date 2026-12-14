@@ -4,11 +4,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
 
-// 게임 서버에서 출석 보상 CSV를 받아 PlayerPrefs에 저장해 두고, 저장해 둔 CSV를 보상표로 불러온다.
+// 게임 서버에서 출석 보상 JSON을 받아 PlayerPrefs에 저장해 두고, 저장해 둔 JSON을 DTO로 읽어 보상표로 불러온다.
 public class ApiAttendanceRewardRepository : IAttendanceRewardRepository
 {
-    private const string Url = "http://10.20.0.4:8000/tables/attendance_reward";
-    private const string CacheKey = "AttendanceRewardTable_Csv";
+    private const string Url = "http://10.20.0.3:8000/tables/attendance_reward";
+    private const string CacheKey = "AttendanceRewardTable_Json";
     private const int TimeoutSeconds = 10;
 
     public IEnumerator Download(Action<bool> onComplete)
@@ -29,11 +29,11 @@ public class ApiAttendanceRewardRepository : IAttendanceRewardRepository
             }
 
             // 형식이 틀린 표는 저장하지 않는다. 전에 받아 둔 표를 덮어쓰지 않기 위해서다
-            string csvText = request.downloadHandler.text;
+            string jsonText = request.downloadHandler.text;
             bool isValid = true;
             try
             {
-                AttendanceRewardCsvParser.Parse(csvText);
+                AttendanceRewardJsonParser.Parse(jsonText);
             }
             catch (FormatException exception)
             {
@@ -47,8 +47,8 @@ public class ApiAttendanceRewardRepository : IAttendanceRewardRepository
                 yield break;
             }
 
-            // 검사를 통과한 CSV를 그대로 저장한다
-            PlayerPrefs.SetString(CacheKey, csvText);
+            // 검사를 통과한 JSON을 그대로 저장한다
+            PlayerPrefs.SetString(CacheKey, jsonText);
             PlayerPrefs.Save();
             onComplete?.Invoke(true);
         }
@@ -56,18 +56,18 @@ public class ApiAttendanceRewardRepository : IAttendanceRewardRepository
 
     public bool TryLoad(out IReadOnlyList<AttendanceReward> rewards)
     {
-        // 저장해 둔 CSV가 없으면 불러올 수 없다
+        // 저장해 둔 JSON이 없으면 불러올 수 없다
         rewards = null;
-        string csvText = PlayerPrefs.GetString(CacheKey, string.Empty);
-        if (string.IsNullOrEmpty(csvText))
+        string jsonText = PlayerPrefs.GetString(CacheKey, string.Empty);
+        if (string.IsNullOrEmpty(jsonText))
         {
             return false;
         }
 
-        // 저장해 둔 CSV를 보상표로 바꾼다. 잘못됐으면 없는 것으로 본다
+        // 저장해 둔 JSON을 DTO로 읽어 보상표로 바꾼다. 잘못됐으면 없는 것으로 본다
         try
         {
-            rewards = AttendanceRewardCsvParser.Parse(csvText);
+            rewards = AttendanceRewardJsonParser.Parse(jsonText);
             return true;
         }
         catch (FormatException exception)

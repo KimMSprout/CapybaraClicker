@@ -5,7 +5,7 @@ using UnityEngine;
 // 로그인한 계정의 출석 상태와 일차별 보상을 들고, 오늘 날짜는 IDateProvider에 물어 넘기며, 보상을 받으면 저장한 뒤 이벤트로 알린다.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
-    // 로딩 단계에서 서버에서 받아 기기에 저장해 둔 보상표를 읽는 곳
+    // 로딩 단계에서 서버에서 JSON(DTO)으로 받아 기기에 저장해 둔 보상표를 읽는 곳
     private readonly IAttendanceRewardRepository _rewardRepository = new ApiAttendanceRewardRepository();
 
     // 0번 칸이 1일차 보상이다

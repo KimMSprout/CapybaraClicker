@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// 출석 한 칸의 보상 기획 값. Inspector나 서버 CSV에서 넣고 코드에서는 읽기만 한다.
+// 출석 한 칸의 보상 기획 값. 서버 JSON에서 받아 넣고 코드에서는 읽기만 한다.
 [Serializable]
 public class AttendanceReward
 {
@@ -13,7 +13,7 @@ public class AttendanceReward
     {
     }
 
-    // CSV처럼 코드에서 읽은 기획 값으로 한 칸을 만든다. 값 검사는 ToCurrency와 매니저가 맡는다.
+    // 서버 JSON처럼 코드에서 읽은 기획 값으로 한 칸을 만든다. 값 검사는 ToCurrency와 매니저가 맡는다.
     public AttendanceReward(CurrencyType currencyType, double amount)
     {
         _currencyType = currencyType;
