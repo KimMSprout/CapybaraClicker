@@ -7,7 +7,7 @@ using UnityEngine.Networking;
 // 게임 서버에서 출석 보상 JSON을 받아 PlayerPrefs에 저장해 두고, 저장해 둔 JSON을 DTO로 읽어 보상표로 불러온다.
 public class ApiAttendanceRewardRepository : IAttendanceRewardRepository
 {
-    private const string Url = "http://10.20.0.3:8000/tables/attendance_reward";
+    private const string Url = "http://127.0.0.1:8000/tables/attendance_reward";
     private const string CacheKey = "AttendanceRewardTable_Json";
     private const int TimeoutSeconds = 10;
 
