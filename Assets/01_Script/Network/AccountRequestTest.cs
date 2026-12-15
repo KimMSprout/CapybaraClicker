@@ -18,8 +18,7 @@ public class AccountRequestTest : MonoBehaviour
     {
         AccountRequest requestData = new AccountRequest("fse@fewfe.com", "qeuwef1231!");
         string data = JsonUtility.ToJson(requestData);
-
-        ServerResponse response = await ServerApi.PostAsync("/auth/register", data);
+        ServerResponse response = await ServerApi.PostAsync("/auth/login", data);
 
         if (response.IsSuccess)
         {
