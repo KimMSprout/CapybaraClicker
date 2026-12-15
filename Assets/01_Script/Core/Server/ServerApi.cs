@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
 using Cysharp.Threading.Tasks;
@@ -32,8 +33,9 @@ public class ServerApi
             {
                 await request.SendWebRequest().ToUniTask();
             }
-            catch (UnityWebRequestException)
+            catch (Exception e)
             {
+                Debug.LogError($"서버 요청에 실패했습니다. {e.Message}");
             }
 
             // 5. 실패했으면 이유를 남긴다.
