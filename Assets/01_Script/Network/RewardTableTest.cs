@@ -21,7 +21,7 @@ public class RewardTableTest : MonoBehaviour
     private async void Start()
     {
         // 서버 응답이 올 때까지 기다린다
-        ServerResponse response = await ServerApi.GetAsync("/tables/attendance_reward");
+        ServerResponse response = await ServerApi.PostAsync("/tables/attendance_reward", "email: , password:");
 
         // 받지 못했으면 읽지 않는다
         if (!response.IsSuccess)
