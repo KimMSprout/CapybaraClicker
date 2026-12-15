@@ -1,8 +1,10 @@
+using Cysharp.Threading.Tasks;
+
 public interface IAuthService
 {
-    AuthResult LogIn(Account account);
+    UniTask<AuthResult> LogIn(Account account);
 
-    AuthResult Register(Account account);
+    UniTask<AuthResult> Register(Account account);
 
     void LogOut();
 }
