@@ -15,6 +15,9 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
     // 캐시가 마지막으로 바뀐 시각(게임 시작 후 실제 흐른 초)
     private float _lastChangedTime;
 
+    // 기다리지 않고 바로 저장해야 하는 변경(하드 커렌시)이 있는지
+    private bool _isUrgent;
+
     // 실패했을 때 처음 요청을 포함해 최대 몇 번 보낼지
     private const int MaxAttempts = 3;
 
@@ -90,7 +93,7 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
         Application.Quit();
     }
 
-    // 마지막으로 바뀐 뒤 idleSeconds 동안 더 바뀌지 않았을 때만 서버에 저장한다
+    // 마지막으로 바뀐 뒤 idleSeconds 동안 더 바뀌지 않았을 때 서버에 저장한다. 하드 커렌시가 바뀌었으면 기다리지 않는다
     public async UniTask SaveIfIdleAsync(float idleSeconds)
     {
         // 바뀐 것이 없으면 보내지 않는다
@@ -99,15 +102,22 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
             return;
         }
 
-        // 마지막 변경 뒤 아직 시간이 덜 지났으면 기다린다
-        if (Time.realtimeSinceStartup - _lastChangedTime < idleSeconds)
+        // 바로 저장할 변경이 없고 마지막 변경 뒤 아직 시간이 덜 지났으면 기다린다
+        if (!_isUrgent && Time.realtimeSinceStartup - _lastChangedTime < idleSeconds)
         {
             return;
         }
 
         // 보내기 전에 표시를 지운다. 보내는 사이에 바뀌면 다시 표시되어 다음 차례에 보낸다
         _isDirty = false;
+        _isUrgent = false;
         await SaveAsync();
+    }
+
+    private static bool IsHardCurrency(CurrencyType type)
+    {
+        // 돈으로 사는 재화는 잃으면 안 되므로 바로 저장한다
+        return type == CurrencyType.Gem;
     }
 
     private static bool CanRetry(long statusCode)
@@ -124,6 +134,12 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
         _data.currencies[balance.Type] = balance.Amount;
         _isDirty = true;
         _lastChangedTime = Time.realtimeSinceStartup;
+
+        // 하드 커렌시면 3초를 기다리지 않고 다음 프레임에 바로 저장하게 표시한다
+        if (IsHardCurrency(balance.Type))
+        {
+            _isUrgent = true;
+        }
     }
 
     public Currency Load(CurrencyType type)
