@@ -1,12 +1,11 @@
-﻿using System;
-using System.Threading;
+﻿using System.Threading;
 using Cysharp.Threading.Tasks;
 
-// 재화와 업그레이드가 함께 쓰는 플레이어 데이터 저장소를 들고, 바뀐 데이터를 3초마다 서버에 자동 저장한다.
+// 재화와 업그레이드가 함께 쓰는 플레이어 데이터 저장소를 들고, 마지막 변경 뒤 3초가 지나면 서버에 자동 저장한다.
 public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
 {
-    // 자동 저장 간격(초)
-    private const float AutoSaveIntervalSeconds = 3f;
+    // 마지막 변경 뒤 저장하기까지 기다리는 시간(초)
+    private const float SaveDelaySeconds = 3f;
 
     private PlayerDataRepository _repository;
 
@@ -45,16 +44,15 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
     {
         while (true)
         {
-            // 정한 간격만큼 기다린다. 오브젝트가 사라지면 멈춘다
-            bool isCanceled = await UniTask.Delay(TimeSpan.FromSeconds(AutoSaveIntervalSeconds), cancellationToken: token)
-                .SuppressCancellationThrow();
+            // 한 프레임 기다린다. 오브젝트가 사라지면 멈춘다
+            bool isCanceled = await UniTask.Yield(PlayerLoopTiming.Update, token).SuppressCancellationThrow();
             if (isCanceled)
             {
                 return;
             }
 
-            // 바뀐 것이 있으면 저장한다. 저장이 끝난 뒤에 다음 간격을 센다
-            await _repository.SaveIfDirtyAsync();
+            // 마지막 변경 뒤 정한 시간이 지났으면 저장한다. 저장이 끝난 뒤에 다시 살핀다
+            await _repository.SaveIfIdleAsync(SaveDelaySeconds);
         }
     }
 }

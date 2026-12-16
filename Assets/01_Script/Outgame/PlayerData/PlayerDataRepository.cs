@@ -12,6 +12,9 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
     // 마지막으로 서버에 보낸 뒤 캐시가 바뀌었는지
     private bool _isDirty;
 
+    // 캐시가 마지막으로 바뀐 시각(게임 시작 후 실제 흐른 초)
+    private float _lastChangedTime;
+
     // 실패했을 때 처음 요청을 포함해 최대 몇 번 보낼지
     private const int MaxAttempts = 3;
 
@@ -87,11 +90,17 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
         Application.Quit();
     }
 
-    // 바뀐 것이 있을 때만 서버에 저장한다
-    public async UniTask SaveIfDirtyAsync()
+    // 마지막으로 바뀐 뒤 idleSeconds 동안 더 바뀌지 않았을 때만 서버에 저장한다
+    public async UniTask SaveIfIdleAsync(float idleSeconds)
     {
         // 바뀐 것이 없으면 보내지 않는다
         if (!_isDirty)
+        {
+            return;
+        }
+
+        // 마지막 변경 뒤 아직 시간이 덜 지났으면 기다린다
+        if (Time.realtimeSinceStartup - _lastChangedTime < idleSeconds)
         {
             return;
         }
@@ -114,6 +123,7 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
         // 캐시만 바꾸고 바뀌었다고 표시한다. 서버에는 자동 저장이 보낸다
         _data.currencies[balance.Type] = balance.Amount;
         _isDirty = true;
+        _lastChangedTime = Time.realtimeSinceStartup;
     }
 
     public Currency Load(CurrencyType type)
@@ -126,6 +136,7 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
         // 캐시만 바꾸고 바뀌었다고 표시한다. 서버에는 자동 저장이 보낸다
         _data.upgrades[upgrade.Type] = upgrade.Level;
         _isDirty = true;
+        _lastChangedTime = Time.realtimeSinceStartup;
     }
 
     public int Load(UpgradeType type)
