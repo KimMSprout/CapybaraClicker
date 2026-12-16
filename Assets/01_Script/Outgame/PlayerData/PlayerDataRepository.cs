@@ -9,6 +9,9 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
     // 캐싱하고 있는 플레이어 데이터
     private PlayerData _data = new PlayerData();
 
+    // 마지막으로 서버에 보낸 뒤 캐시가 바뀌었는지
+    private bool _isDirty;
+
     // 실패했을 때 처음 요청을 포함해 최대 몇 번 보낼지
     private const int MaxAttempts = 3;
 
@@ -45,6 +48,8 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 
         // 끝내 받지 못하면 부른 쪽이 안내하도록 예외를 던진다
         throw new Exception("서버 데이터 로드에 실패했습니다.");
+
+        Application.Quit();
     }
 
     public async UniTask SaveAsync()
@@ -78,6 +83,22 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 
         // 끝내 저장하지 못하면 Console에 남긴다
         Debug.LogError("서버 저장에 실패했습니다.");
+
+        Application.Quit();
+    }
+
+    // 바뀐 것이 있을 때만 서버에 저장한다
+    public async UniTask SaveIfDirtyAsync()
+    {
+        // 바뀐 것이 없으면 보내지 않는다
+        if (!_isDirty)
+        {
+            return;
+        }
+
+        // 보내기 전에 표시를 지운다. 보내는 사이에 바뀌면 다시 표시되어 다음 차례에 보낸다
+        _isDirty = false;
+        await SaveAsync();
     }
 
     private static bool CanRetry(long statusCode)
@@ -90,11 +111,9 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
     // 업그레이드 레벨 저장/불러오기
     public void Save(Currency balance)
     {
-        Debug.Log("저장");
-
+        // 캐시만 바꾸고 바뀌었다고 표시한다. 서버에는 자동 저장이 보낸다
         _data.currencies[balance.Type] = balance.Amount;
-
-        SaveAsync().Forget();
+        _isDirty = true;
     }
 
     public Currency Load(CurrencyType type)
@@ -104,11 +123,9 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 
     public void Save(Upgrade upgrade)
     {
-        Debug.Log("저장");
-
+        // 캐시만 바꾸고 바뀌었다고 표시한다. 서버에는 자동 저장이 보낸다
         _data.upgrades[upgrade.Type] = upgrade.Level;
-
-        SaveAsync().Forget();
+        _isDirty = true;
     }
 
     public int Load(UpgradeType type)
