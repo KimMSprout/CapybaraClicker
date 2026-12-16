@@ -88,7 +88,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         }
 
         // 로그인한 이메일로 계정 전용 저장소를 만든다
-        _repository = new PlayerPrefsUpgradeRepository(AccountManager.Instance.Email);
+        _repository = PlayerDataManager.Instance.UpgradeRepository;
 
         // 줄마다 저장된 레벨로 업그레이드를 만든다. 기획에서 최대 레벨이 줄었으면 그 안으로 맞춘다
         foreach (UpgradeSpec spec in _specTable.Specs)

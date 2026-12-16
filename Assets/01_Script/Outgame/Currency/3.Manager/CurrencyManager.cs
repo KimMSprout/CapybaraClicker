@@ -41,7 +41,7 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         }
 
         // 로그인한 이메일로 계정 전용 저장소를 만든다
-        _repository = new PlayerPrefsCurrencyRepository(AccountManager.Instance.Email);
+        _repository = PlayerDataManager.Instance.CurrencyRepository;
 
         // 칸마다 저장된 자기 종류의 잔액을 불러온다. 저장된 값이 없으면 0이다
         for (int i = 0; i < _balances.Length; i++)
