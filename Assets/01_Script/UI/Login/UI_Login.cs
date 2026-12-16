@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -77,19 +78,24 @@ public class UI_Login : MonoBehaviour
 
     private async void OnLoginButtonClicked()
     {
-        // 이미 게임 씬을 불러오는 중이면 다시 하지 않는다
+        // 이미 요청 중이거나 게임 씬을 불러오는 중이면 다시 하지 않는다
         if (_isLoading)
         {
             return;
         }
 
+        // 서버를 기다리는 동안 버튼과 입력 칸을 막는다
+        SetInteractable(false);
+        _messageText.text = "로그인 중...";
+
         // 두 칸의 글자로 가입이나 로그인을 한다
         AuthResult result = await _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text);
 
-        // 실패하면 이유를 한국어로 보여 준다
+        // 실패하면 이유를 한국어로 보여 주고 다시 누를 수 있게 푼다
         if (!result.IsSuccess)
         {
             _messageText.text = GetFailMessage(result.FailReason);
+            SetInteractable(true);
             return;
         }
 
@@ -98,15 +104,37 @@ public class UI_Login : MonoBehaviour
         _messageText.text = message;
         Debug.Log(message);
 
+        // 플레이어 데이터를 불러온다. 실패하면 이유를 보여 주고 다시 누를 수 있게 푼다
+        try
+        {
+            await PlayerDataManager.Instance.LoadAsync();
+        }
+        catch (Exception e)
+        {
+            // Todo. 여러 문제로 데이터 불러오기에 실패한다면??
+            // 1. 3번 정도 재시도를 한다.
+            // 2. 그래도 실패하면 안내 팝업과 함께 게임 재시작을 유도한다.
+            Debug.LogError(e);
+            _messageText.text = "데이터를 불러오지 못했습니다. 다시 시도해 주세요.";
+            SetInteractable(true);
+            return;
+        }
+
         // 게임 씬을 불러오기 시작한다
         StartCoroutine(LoadGameScene());
     }
 
+    private void SetInteractable(bool value)
+    {
+        // 요청 중 표시와 버튼·입력 칸의 잠금을 함께 바꾼다
+        _isLoading = !value;
+        _loginButton.interactable = value;
+        _emailInput.interactable = value;
+        _passwordInput.interactable = value;
+    }
+
     private IEnumerator LoadGameScene()
     {
-        // 두 번 불러오지 않도록 표시한다
-        _isLoading = true;
-
         // 로그인 화면을 끄고 로딩 화면을 켠다
         _loginPanel.SetActive(false);
         _loadingPanel.SetActive(true);
@@ -123,7 +151,7 @@ public class UI_Login : MonoBehaviour
             _loadingPanel.SetActive(false);
             _loginPanel.SetActive(true);
             _messageText.text = "출석 보상 정보를 받지 못했습니다. 네트워크를 확인하고 다시 시도해 주세요.";
-            _isLoading = false;
+            SetInteractable(true);
             yield break;
         }
 
