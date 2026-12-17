@@ -8,6 +8,7 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
     private const float SaveDelaySeconds = 3f;
 
     private PlayerDataRepository _repository;
+    private bool _isAutoSaving;
 
     public ICurrencyRepository CurrencyRepository => _repository;
     public IUpgradeRepository UpgradeRepository => _repository;
@@ -19,24 +20,23 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
         DontDestroyOnLoad(gameObject);
     }
 
-    private void Start()
-    {
-        // 중복이라 지워질 오브젝트면 자동 저장을 돌리지 않는다
-        if (Instance != this)
-        {
-            return;
-        }
-
-        // 오브젝트가 사라질 때까지 자동 저장을 돌린다
-        AutoSaveLoop(this.GetCancellationTokenOnDestroy()).Forget();
-    }
-
     public async UniTask LoadAsync()
     {
+        // 로그인한 계정의 토큰으로 저장소를 만들고 서버에서 불러온다
         string token = AccountManager.Instance.AccessToken;
         _repository = new PlayerDataRepository(token);
 
         await _repository.LoadAsync();
+
+        // 이미 자동 저장이 돌고 있으면 하나 더 만들지 않는다
+        if (_isAutoSaving)
+        {
+            return;
+        }
+
+        // 로드가 끝난 뒤부터 오브젝트가 사라질 때까지 자동 저장을 돌린다
+        _isAutoSaving = true;
+        AutoSaveLoop(this.GetCancellationTokenOnDestroy()).Forget();
     }
 
     private async UniTaskVoid AutoSaveLoop(CancellationToken token)
