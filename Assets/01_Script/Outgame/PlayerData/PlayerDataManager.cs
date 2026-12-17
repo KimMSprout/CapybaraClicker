@@ -16,8 +16,6 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
     {
         base.Awake();
 
-        _repository = new PlayerDataRepository();
-
         DontDestroyOnLoad(gameObject);
     }
 
@@ -35,7 +33,8 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
 
     public async UniTask LoadAsync()
     {
-        _repository = new PlayerDataRepository();
+        string token = AccountManager.Instance.AccessToken;
+        _repository = new PlayerDataRepository(token);
 
         await _repository.LoadAsync();
     }

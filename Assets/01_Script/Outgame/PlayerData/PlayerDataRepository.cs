@@ -9,6 +9,13 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
     // 캐싱하고 있는 플레이어 데이터
     private PlayerData _data = new PlayerData();
 
+    private string _token;
+
+    public PlayerDataRepository(string token)
+    {
+        _token = token;
+    }
+
     // 마지막으로 서버에 보낸 뒤 캐시가 바뀌었는지
     private bool _isDirty;
 
@@ -29,7 +36,7 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
         for (int attempt = 1; attempt <= MaxAttempts; attempt++)
         {
             // 서버에서 플레이어 데이터를 받는다
-            ServerResponse response = await ServerApi.GetAsync("/player");
+            ServerResponse response = await ServerApi.GetAsync("/player", _token);
 
             // 받으면 캐시를 바꾸고 끝낸다
             if (response.IsSuccess)
@@ -64,7 +71,7 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
         {
             // 시도할 때마다 지금 캐시를 바꿔 보내서 기다리는 사이에 바뀐 값도 담는다
             string json = JsonConvert.SerializeObject(_data);
-            ServerResponse response = await ServerApi.PostAsync("/player", json);
+            ServerResponse response = await ServerApi.PostAsync("/player", json, _token);
 
             // 저장되면 끝낸다
             if (response.IsSuccess)
